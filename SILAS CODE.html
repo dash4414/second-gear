@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car Checker</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 16px; }
+    input[type="text"] { padding: 10px; font-size: 16px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    #previews img { width: 100px; height: 100px; object-fit: cover; margin: 4px; border-radius: 6px; }
+    button { padding: 10px 20px; font-size: 16px; margin-top: 10px; }
+    #result, #vinResult { margin-top: 20px; padding: 12px; background: #f0f0f0; border-radius: 8px; white-space: pre-line; }
+    #photos { display: none; }
+    .pick-button { display: inline-block; padding: 10px 20px; background: #1a73e8; color: white; border-radius: 6px; cursor: pointer; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Car Checker</h1>
+
+  <h2>1. VIN check</h2>
+  <input type="text" id="vin" maxlength="17" placeholder="17-character VIN">
+  <input type="text" id="claimYear" placeholder="Year the seller says (optional)">
+  <input type="text" id="claimMake" placeholder="Make the seller says, e.g. Honda (optional)">
+  <button id="checkVin">Check VIN</button>
+  <div id="vinResult">VIN results will show here.</div>
+
+  <h2>2. Photos</h2>
+  <label for="photos" class="pick-button">Take or choose car photos</label>
+  <input type="file" id="photos" accept="image/*" multiple>
+  <div id="previews"></div>
+  <button id="analyze">Analyze</button>
+  <div id="result">Results will show here.</div>
+
+  <script>
+    // ---------- VIN CHECK ----------
+    const vinInput = document.getElementById("vin");
+    const claimYear = document.getElementById("claimYear");
+    const claimMake = document.getElementById("claimMake");
+    const vinButton = document.getElementById("checkVin");
+    const vinResult = document.getElementById("vinResult");
+
+    vinButton.addEventListener("click", async function () {
+      const vin = vinInput.value.trim().toUpperCase();
+
+      // A real VIN is exactly 17 characters and never contains I, O, or Q
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+        vinResult.textContent = "A VIN is 17 letters and numbers (no I, O, or Q). Check what you typed.";
+        return;
+      }
+
+      vinResult.textContent = "Checking...";
+
+      try {
+        const url = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + vin + "?format=json";
+        const response = await fetch(url);
+        const data = await response.json();
+        const car = data.Results[0];
+
+        const lines = [];
+        lines.push("Year: " + (car.ModelYear || "unknown"));
+        lines.push("Make: " + (car.Make || "unknown"));
+        lines.push("Model: " + (car.Model || "unknown"));
+        lines.push("Trim: " + (car.Trim || "not listed"));
+        lines.push("Body: " + (car.BodyClass || "unknown"));
+        lines.push("Engine: " + (car.DisplacementL || "?") + " L, " + (car.EngineCylinders || "?") + " cylinders");
+        lines.push("Drive: " + (car.DriveType || "unknown"));
+        lines.push("Built in: " + (car.PlantCountry || "unknown"));
+
+        // Compare with what the seller claims
+        const yearText = claimYear.value.trim();
+        if (yearText && yearText !== car.ModelYear) {
+          lines.push("");
+          lines.push("WARNING: Seller says " + yearText + " but the VIN says " + car.ModelYear + ".");
+        }
+        const makeText = claimMake.value.trim().toLowerCase();
+        if (makeText && !(car.Make || "").toLowerCase().includes(makeText)) {
+          lines.push("");
+          lines.push("WARNING: Seller says " + claimMake.value.trim() + " but the VIN says " + car.Make + ".");
+        }
+
+        // "0" means the decoder had no problems
+        if (car.ErrorCode !== "0") {
+          lines.push("");
+          lines.push("Note from the VIN service: " + car.ErrorText);
+        }
+
+        vinResult.textContent = lines.join("\n");
+      } catch (error) {
+        vinResult.textContent = "Couldn't reach the VIN service. Check your internet and try again.";
+      }
+    });
+
+    // ---------- PHOTOS ----------
+    const photoInput = document.getElementById("photos");
+    const previews = document.getElementById("previews");
+    const analyzeButton = document.getElementById("analyze");
+    const result = document.getElementById("result");
+
+    photoInput.addEventListener("change", function () {
+      previews.innerHTML = "";
+      for (const file of photoInput.files) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        previews.appendChild(img);
+      }
+    });
+
+    analyzeButton.addEventListener("click", function () {
+      const count = photoInput.files.length;
+      if (count === 0) {
+        result.textContent = "Please choose at least one photo first.";
+        return;
+      }
+      result.textContent = "You picked " + count + " photo(s). The AI part comes next!";
+    });
+  </script>
+</body>
+</html>
