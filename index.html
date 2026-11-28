@@ -367,8 +367,7 @@ function analyze(l, media){
 /* =====================================================================
    UI
    ===================================================================== */
-var state={tab:"listing",listing:{model:"",year:"",price:"",km:"",desc:""},media:{},result:null,saved:[],nearby:{radius:50,maxPrice:40000,sort:"score"}};
-
+var state={tab:"listing",listing:{model:"",year:"",price:"",km:"",desc:"",vin:""},vinInfo:null,media:{},result:null,saved:[],nearby:{radius:50,maxPrice:40000,sort:"score"}};
 function loadSaved(){try{var s=localStorage.getItem("second-gear-saved");if(s)state.saved=JSON.parse(s)||[];}catch(e){}}
 function persist(){try{localStorage.setItem("second-gear-saved",JSON.stringify(state.saved));}catch(e){}}
 
@@ -389,7 +388,54 @@ function render(){
   var v=state.tab==="listing"?viewListing():state.tab==="inspect"?viewInspect():state.tab==="verdict"?viewVerdict():viewNearby();
   $("#app").innerHTML=v;
 }
+/* ----- VIN check (NHTSA, free, no key) ----- */
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function titleCase(s){return String(s||"").toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}
 
+function checkVin(){
+  var vin=(state.listing.vin||"").trim().toUpperCase();
+  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){toast("A VIN is 17 letters and numbers (no I, O or Q).");return;}
+  state.vinInfo={vin:vin,loading:true}; render();
+  fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/"+vin+"?format=json")
+    .then(function(r){return r.json();})
+    .then(function(j){state.vinInfo={vin:vin,car:(j.Results||[])[0]||{}};render();})
+    .catch(function(){state.vinInfo={vin:vin,error:true};render();});
+}
+
+function vinHtml(){
+  var L=state.listing, V=state.vinInfo;
+  var cur=(L.vin||"").trim().toUpperCase();
+  if(!V||!cur||V.vin!==cur)return "";
+  if(V.loading)return '<p class="muted">Checking the VIN…</p>';
+  if(V.error)return '<p class="note">Couldn\'t reach the VIN service. Check your connection and try again.</p>';
+  var c=V.car||{};
+  if(!c.Make&&!c.Model&&!c.ModelYear)return '<p class="note">No vehicle found for this VIN. Re-check each character. Cars not built for the US market may not decode.</p>';
+
+  var engine="";
+  if(c.DisplacementL&&!isNaN(parseFloat(c.DisplacementL)))engine=parseFloat(c.DisplacementL).toFixed(1)+" L";
+  if(c.EngineCylinders)engine+=(engine?", ":"")+c.EngineCylinders+" cyl";
+  var rows=[["Year",c.ModelYear],["Make",c.Make],["Model",c.Model],["Trim",c.Trim],["Body",c.BodyClass],["Engine",engine],["Drive",c.DriveType],["Built in",c.PlantCountry]]
+    .filter(function(r){return r[1];});
+
+  /* Compare the VIN with what the listing says */
+  var warns=[];
+  var yr=String(L.year||"").trim();
+  if(yr&&c.ModelYear&&yr!==c.ModelYear)warns.push("The listing says "+yr+" but the VIN decodes to "+c.ModelYear+".");
+  var lm=norm(L.model);
+  if(lm){
+    var same=c.Model?lm.indexOf(norm(c.Model))>=0:(!c.Make||lm.indexOf(norm(c.Make))>=0);
+    if(!same)warns.push("The listing says "+L.model+" but the VIN decodes to "+titleCase(c.Make)+" "+c.Model+".");
+  }
+
+  var note=(c.ErrorCode&&c.ErrorCode!=="0")?'<p class="note">VIN service note: '+esc(c.ErrorText)+'</p>':'';
+
+  return '<ul class="clean" style="margin-top:10px">'+
+      rows.map(function(r){return '<li><b style="min-width:70px">'+r[0]+'</b><span>'+esc(r[1])+'</span></li>';}).join("")+
+    '</ul>'+
+    warns.map(function(w){return '<p class="pill p-bad" style="display:block;border-radius:12px;padding:8px 12px;margin:8px 0 0">⚠ '+esc(w)+'</p>';}).join("")+
+    note+
+    '<button class="btn2" style="width:100%;margin-top:10px" data-act="vinfill">Use these details</button>';
+}
 /* ----- Listing tab ----- */
 function viewListing(){
   var L=state.listing;
@@ -407,6 +453,10 @@ function viewListing(){
   '</div>'+
   '<div class="card">'+
     '<h3>Vehicle details</h3>'+
+    '<label for="vin">VIN (optional)</label>'+
+    '<input id="vin" data-field="vin" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17-character VIN" value="'+esc(L.vin)+'">'+
+    '<button class="btn2" style="width:100%;margin-top:10px" data-act="vin">🔎 Check VIN</button>'+
+    vinHtml()+
     '<label for="model">Make & model</label>'+
     '<input id="model" data-field="model" list="models" placeholder="e.g. Honda Civic" value="'+esc(L.model)+'"><datalist id="models">'+models+'</datalist>'+
     '<div class="row"><div><label for="year">Year</label><input id="year" data-field="year" inputmode="numeric" placeholder="2018" value="'+esc(L.year)+'"></div>'+
@@ -704,6 +754,13 @@ document.addEventListener("click",function(e){
     state.listing={model:s.model,year:String(s.year),price:String(s.price),km:String(s.km),desc:s.desc};
     render();toast("Example loaded. Tap Analyze!");
   }
+  else if(act==="vin")checkVin();
+  else if(act==="vinfill"&&state.vinInfo&&state.vinInfo.car){
+    var vc=state.vinInfo.car;
+    if(vc.ModelYear)state.listing.year=vc.ModelYear;
+    if(vc.Make&&vc.Model)state.listing.model=titleCase(vc.Make)+" "+vc.Model;
+    render();toast("Details filled in from the VIN.");
+  }
   else if(act==="analyze")runAnalysis();
   else if(act==="rm"){
     var slot=el.getAttribute("data-slot"), i=+el.getAttribute("data-i");
@@ -741,7 +798,7 @@ document.addEventListener("input",function(e){
     list.sort(function(a,b){return N.sort==="score"?b.r.score-a.r.score:N.sort==="dist"?a.s.dist-b.s.dist:a.s.price-b.s.price;});
     $("#results").innerHTML=list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">🔍</div>No listings match. Try a wider distance or higher price.</div>';
   }
-  else if(f in state.listing){state.listing[f]=el.value;}
+  else if(f in state.listing||f==="vin"){state.listing[f]=el.value;}
 });
 
 if(typeof document!=="undefined"&&document.getElementById("app")){loadSaved();render();setMode();checkStatus();}
