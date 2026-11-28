@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>Afterlife Auto</title>
+<title>Second Gear</title>
 <style>
 :root{
   --bg:#f5f3ee;--card:#ffffff;--ink:#1b2a2e;--muted:#64748b;--line:#e4e0d6;
@@ -95,7 +95,7 @@ input[type=range]{padding:0;accent-color:var(--accent)}
   <header>
     <div class="brand">
       <div class="logo">♻</div>
-      <div><h1>Afterlife Auto</h1><p class="tag">Every car deserves a second life</p></div>
+      <div><h1>Second Gear</h1><p class="tag">Every car deserves a second life</p></div>
       <div class="demo" id="mode">…</div>
     </div>
   </header>
@@ -107,7 +107,7 @@ input[type=range]{padding:0;accent-color:var(--accent)}
 
 <script>
 /* =====================================================================
-   AFTERLIFE AUTO - used-car buying assistant (hackathon demo)
+   SECOND GEAR - used-car buying assistant (hackathon demo)
    Single file, no build step, no dependencies.
    The "AI" is a rule-based simulator in analyze(). To plug in a real
    model later, replace analyze() with a call to your backend/LLM that
@@ -369,8 +369,8 @@ function analyze(l, media){
    ===================================================================== */
 var state={tab:"listing",listing:{model:"",year:"",price:"",km:"",desc:""},media:{},result:null,saved:[],nearby:{radius:50,maxPrice:40000,sort:"score"}};
 
-function loadSaved(){try{var s=localStorage.getItem("afterlife-saved");if(s)state.saved=JSON.parse(s)||[];}catch(e){}}
-function persist(){try{localStorage.setItem("afterlife-saved",JSON.stringify(state.saved));}catch(e){}}
+function loadSaved(){try{var s=localStorage.getItem("second-gear-saved");if(s)state.saved=JSON.parse(s)||[];}catch(e){}}
+function persist(){try{localStorage.setItem("second-gear-saved",JSON.stringify(state.saved));}catch(e){}}
 
 function toast(msg){var t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2400);}
 function tonePill(t){return t==="good"?"p-good":t==="ok"?"p-ok":t==="warn"?"p-warn":"p-bad";}
@@ -594,7 +594,7 @@ function buildImages(){
 }
 function callAI(payload){
   var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},110000);
-  return fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"afterlife"},body:JSON.stringify(payload),signal:ctl.signal})
+  return fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"second-gear"},body:JSON.stringify(payload),signal:ctl.signal})
   .then(function(r){return r.json().catch(function(){return {};}).then(function(j){clearTimeout(t);if(!r.ok)throw new Error(j.error||("Server error "+r.status));return j;});})
   .catch(function(e){clearTimeout(t);throw (e&&e.name==="AbortError")?new Error("The AI took too long."):e;});
 }

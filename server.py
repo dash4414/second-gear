@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Afterlife Auto - tiny backend (Python standard library only, no installs).
+Second Gear - tiny backend (Python standard library only, no installs).
 
 It does three things:
   1. Serves index.html
@@ -65,7 +65,7 @@ SLOT_TITLES = {
     "under": "Underbody & rust",
 }
 
-SYSTEM_PROMPT = """You are Afterlife Auto, an expert used-car buyer's advisor for shoppers in British Columbia, Canada. All money is in Canadian dollars (CAD). Today's date is {today}.
+SYSTEM_PROMPT = """You are Second Gear, an expert used-car buyer's advisor for shoppers in British Columbia, Canada. All money is in Canadian dollars (CAD). Today's date is {today}.
 
 You receive a used-car listing and, optionally, photos or video frames the buyer took in person. Analyze the deal and report ONLY by calling the submit_analysis tool.
 
@@ -282,7 +282,7 @@ def analyze(body):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AfterlifeAuto/1.0"
+    server_version = "SecondGear/1.0"
 
     def log_message(self, fmt, *args):
         sys.stderr.write("[%s] %s\n" % (time.strftime("%H:%M:%S"), fmt % args))
@@ -317,7 +317,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(404, {"error": "Not found"})
         try:
             # Custom header = other websites can't trigger this from a browser (forces a CORS preflight we never allow)
-            if self.headers.get("X-Requested-With") != "afterlife":
+            if self.headers.get("X-Requested-With") != "second-gear":
                 raise UserError("Forbidden", 403)
             if not API_KEY:
                 raise UserError("No API key configured on the server.", 503)
@@ -360,7 +360,7 @@ def lan_ip():
 def main():
     host = "0.0.0.0" if "--lan" in sys.argv else HOST
     httpd = ThreadingHTTPServer((host, PORT), Handler)
-    print("\n  Afterlife Auto is running")
+    print("\n  Second Gear is running")
     print("  Model: %s   AI key: %s" % (MODEL, "found" if API_KEY else "MISSING (running in demo mode)"))
     print("  On this computer:  http://localhost:%d" % PORT)
     if host == "0.0.0.0":

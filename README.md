@@ -1,4 +1,4 @@
-# Afterlife Auto
+# Second Gear
 
 AI assistant for buying used cars. Paste a listing, capture photos/video in person, get a 1-10 deal score,
 repair costs, parts values, what to look out for, and questions to ask the owner.
@@ -14,7 +14,7 @@ repair costs, parts values, what to look out for, and questions to ask the owner
 ## Files
 - `index.html`  the whole app (mobile-friendly)
 - `server.py`   backend: keeps the key private, sends listing + photos to Claude, returns structured results
-- `SILAS CODE.html`  standalone VIN checker: decodes a VIN with the free NHTSA service and flags when the seller's year/make doesn't match
+- `vin-check.html`  standalone VIN checker: decodes a VIN with the free NHTSA service and flags when the seller's year/make doesn't match
 - `.env.example` template for your key. Copy it to `.env` (ignored by git, so the key never gets uploaded)
 
 ## Notes
