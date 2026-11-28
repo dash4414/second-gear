@@ -60,10 +60,10 @@ No key? The app still runs in **DEMO MODE** using offline estimates.
 - Built for a single demo server. Next: host it online and save results to a database.
 
 ## Team
-| [Rod] | [Built the AI analysis app and server] |
-| [Silas] | [Built the VIN checker] |
-| [Dash] | [Repo cleanup, testing] |
-| [Mateo] | [Pitch, testing, and demo] |
-| [Grayson] | [Idea creation, testing, and demo] |
+- Rod | Built the AI analysis app and server |
+- Silas | Built the VIN checker |
+- Dash | Repo cleanup, testing |
+- Mateo | Pitch, testing, and demo |
+- Grayson | Idea creation, testing, and demo |
 
-Built at [BCHacks 7.0], [November 2026].
+Built at BCHacks 7.0, November 2026.
