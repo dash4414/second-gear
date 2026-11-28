@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Afterlife Auto</title>
+<style>
+:root{
+  --bg:#f5f3ee;--card:#ffffff;--ink:#1b2a2e;--muted:#64748b;--line:#e4e0d6;
+  --accent:#0f766e;--accent-ink:#ffffff;--soft:#e6f4f1;
+  --good:#15803d;--ok:#0f766e;--warn:#b45309;--bad:#b91c1c;
+  --good-bg:#e3f5e8;--warn-bg:#fdf1dc;--bad-bg:#fde8e8;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10181a;--card:#182326;--ink:#e8efef;--muted:#93a4a8;--line:#27363a;
+    --accent:#2dd4bf;--accent-ink:#06201d;--soft:#173331;
+    --good:#4ade80;--ok:#2dd4bf;--warn:#fbbf24;--bad:#f87171;
+    --good-bg:#14301d;--warn-bg:#3a2d12;--bad-bg:#3b1a1a;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:20px}
+h1{font-size:20px;margin:0;letter-spacing:-.2px}
+.tag{font-size:13px;color:var(--muted);margin:0}
+.demo.live{background:var(--good-bg);color:var(--good)}
+.demo{margin-left:auto;font-size:11px;padding:3px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);font-weight:600;white-space:nowrap}
+h2{font-size:18px;margin:22px 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 16px;font-weight:600}
+.btn{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:14px}
+.btn2{background:var(--soft);color:var(--accent)}
+.btn:active,.btn2:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--soft);color:var(--accent);padding:8px 12px;border-radius:99px;font-size:13px;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;color:var(--muted);font-size:11px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+nav button span{font-size:21px;line-height:1}
+nav button.on{color:var(--accent);background:var(--soft)}
+.ring{display:flex;align-items:center;gap:16px}
+.ring svg{flex:none}
+.big{font-size:34px;font-weight:800;line-height:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.p-good{background:var(--good-bg);color:var(--good)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-bad{background:var(--bad-bg);color:var(--bad)}.p-ok{background:var(--soft);color:var(--ok)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+ul.clean li:first-child{border-top:0}
+.ic{flex:none;width:22px;text-align:center}
+.cost{margin-left:auto;font-weight:700;white-space:nowrap;padding-left:8px;font-size:14px}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.slot{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:0}
+.slot .t{flex:1;min-width:0}
+.slot .done{color:var(--good);font-weight:700}
+.thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.thumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.thumb b{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;width:18px;height:18px;font-size:12px;display:grid;place-items:center;cursor:pointer}
+.upl{position:relative;overflow:hidden;display:inline-block}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.deal{display:flex;gap:12px;align-items:center}
+.deal .sc{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px}
+.deal .tx{flex:1;min-width:0}
+.deal small{color:var(--muted)}
+.empty{text-align:center;padding:36px 12px;color:var(--muted)}
+.empty .e{font-size:44px}
+#overlay{position:fixed;inset:0;background:rgba(10,20,22,.82);display:none;place-items:center;z-index:20;padding:20px}
+#overlay.on{display:grid}
+#overlay .box{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:340px}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+.step{font-size:14px;color:var(--muted);padding:3px 0}.step.now{color:var(--ink);font-weight:600}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90%}
+.range{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">♻</div>
+      <div><h1>Afterlife Auto</h1><p class="tag">Every car deserves a second life</p></div>
+      <div class="demo" id="mode">…</div>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+<nav id="nav"></nav>
+<div id="overlay"><div class="box"><div class="spin"></div><div id="steps"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   AFTERLIFE AUTO - used-car buying assistant (hackathon demo)
+   Single file, no build step, no dependencies.
+   The "AI" is a rule-based simulator in analyze(). To plug in a real
+   model later, replace analyze() with a call to your backend/LLM that
+   returns the same result object shape (see the end of analyze()).
+   ===================================================================== */
+
+var THIS_YEAR = 2026;
+
+/* ---------- Demo knowledge base (prices are rough CAD estimates) ---------- */
+var MODELS = [
+  {key:"Honda Civic", re:/civic/i, base:30000, dep:.92,
+   watch:["Oil level rising or a fuel smell on 1.5L turbo engines (oil dilution reports)","CVT fluid service history","A/C blowing warm"],
+   ask:["Has the CVT fluid been changed, and when?","Any dealer visits for engine software updates or recalls?"]},
+  {key:"Toyota Corolla", re:/corolla/i, base:28000, dep:.92,
+   watch:["CVT or transmission hesitation on the test drive","Coolant or water pump leaks on older cars","Brake pedal feel"],
+   ask:["Any open recalls or warranty work completed?","When were the brakes and tires last replaced?"]},
+  {key:"Toyota RAV4", re:/rav-?4/i, base:44000, dep:.93,
+   watch:["Transmission hesitation or rough shifts","Underbody rust and fluid leaks","AWD system noise when turning"],
+   ask:["Was it ever used for towing or off-road?","Has the AWD system or transfer case been serviced?"]},
+  {key:"Honda CR-V", re:/cr-?v/i, base:42000, dep:.92,
+   watch:["Oil dilution on 1.5L turbo models","A/C compressor and condenser","Rear differential fluid service on AWD"],
+   ask:["Any oil-level or fuel-smell issues?","Has the rear differential fluid been serviced?"]},
+  {key:"Mazda3", re:/mazda\s?3/i, base:29000, dep:.91,
+   watch:["Rust at rear wheel arches and rocker panels","Infotainment screen glitches","Clutch feel if manual"],
+   ask:["Any rust repair or undercoating?","Has the infotainment ever been replaced or updated?"]},
+  {key:"Ford F-150", re:/f-?150/i, base:58000, dep:.94,
+   watch:["Frame, bed and brake line rust","Ticking or rattle on cold start (cam phasers)","Signs of heavy towing: hitch wear, sagging rear"],
+   ask:["How much was it used for towing or work?","Has the transmission fluid ever been changed?"]},
+  {key:"Hyundai Elantra", re:/elantra/i, base:27000, dep:.91,
+   watch:["Engine recall and software update history","Steering column noise","Transmission shifting smoothness"],
+   ask:["Have all recalls and software updates been done at a dealer?","Any warranty claims on the engine or transmission?"]},
+  {key:"Subaru Outback", re:/outback/i, base:44000, dep:.93,
+   watch:["Oil seepage around head gaskets on older 2.5L engines","CVT fluid service and shuddering","Wheel bearing hum at highway speed"],
+   ask:["Any oil leaks or head gasket repairs?","When was the CVT fluid last serviced?"]},
+  {key:"Volkswagen Jetta", re:/jetta/i, base:28000, dep:.90,
+   watch:["Timing chain rattle on cold start","Coolant leaks near the water pump","Electrical warnings on the dash"],
+   ask:["Was the timing chain or water pump replaced? Receipts?","Any recurring warning lights?"]},
+  {key:"Toyota Tacoma", re:/tacoma/i, base:47000, dep:.94,
+   watch:["Frame rust and recall repair status","Leaf spring sag if used for hauling","Transmission hunting between gears"],
+   ask:["Has the frame been inspected or treated for rust?","Was it used off-road or for heavy hauling?"]}
+];
+
+/* Approximate share of a car's value held by each major part + what to inspect */
+var PARTS = [
+  {name:"Engine",pct:16,tip:"Cold start, listen for ticks, check oil colour and leaks"},
+  {name:"Transmission",pct:11,tip:"Smooth shifts, no slipping or delay when engaging gears"},
+  {name:"Catalytic converter",pct:7,tip:"Check engine light, rattles; high theft and scrap value"},
+  {name:"Body panels & doors",pct:6,tip:"Uneven gaps or paint mismatch = past collision"},
+  {name:"Wheels & tires",pct:5,tip:"Tread depth, uneven wear, matching brands"},
+  {name:"Computer & electronics",pct:4,tip:"All dash warnings should clear after start"},
+  {name:"Seats & interior",pct:4,tip:"Dampness or odours can mean leaks or flood history"},
+  {name:"Infotainment & camera",pct:3,tip:"Touchscreen response, Bluetooth, backup camera"},
+  {name:"A/C system",pct:2,tip:"Should blow cold within a minute"},
+  {name:"Battery & charging",pct:2,tip:"Slow cranking or corrosion on terminals"}
+];
+
+/* Inspection checklist: what the user should capture in person */
+var SLOTS = [
+  {id:"walk",  icon:"🚗", title:"Walk-around (all 4 sides)", tip:"Stand back so panel gaps and paint are visible", types:"image/*"},
+  {id:"tires", icon:"🛞", title:"Tires & wheels", tip:"Close-up of tread on the front tires", types:"image/*"},
+  {id:"odo",   icon:"⏱", title:"Odometer & dash lights", tip:"Ignition on, all dash lights visible", types:"image/*"},
+  {id:"engine",icon:"🔧", title:"Engine bay", tip:"Open the hood; look for leaks and fluid colour", types:"image/*"},
+  {id:"start", icon:"🎬", title:"Cold start (video)", tip:"Film the first 10 seconds with the sound on", types:"video/*,image/*"},
+  {id:"inside",icon:"💺", title:"Interior & seats", tip:"Seats, pedals, headliner and carpets", types:"image/*"},
+  {id:"vin",   icon:"🔎", title:"VIN plate", tip:"Windshield corner or door jamb sticker", types:"image/*"},
+  {id:"under", icon:"🧰", title:"Underbody & rust", tip:"Kneel and shoot under the doors and frame", types:"image/*"}
+];
+
+/* Simulated photo/video findings. level: ok | warn | bad */
+var PHOTO_FINDINGS = {
+  walk:[{l:"ok",t:"Panel gaps look even and paint looks consistent."},
+        {l:"warn",t:"Slight paint colour mismatch on one panel: possible repaint. Ask about accidents.",fix:["Bodywork / paint touch-up",400,1400,.5]},
+        {l:"ok",t:"Only minor cosmetic scratches and door dings."}],
+  tires:[{l:"ok",t:"Tread looks healthy (roughly 6/32 or more)."},
+         {l:"bad",t:"Tread looks low (roughly 3/32). Budget for a new set.",fix:["New set of tires",700,1500,1]},
+         {l:"warn",t:"Uneven wear on the inner edges: alignment or suspension check needed.",fix:["Alignment & suspension check",150,900,.7]}],
+  odo:[{l:"ok",t:"Odometer reading matches the listing."},
+       {l:"warn",t:"Photo is unclear. Retake with the dash lit so we can verify the mileage."}],
+  engine:[{l:"ok",t:"Engine bay is reasonably clean with no obvious leaks."},
+          {l:"warn",t:"Light oil seepage near the valve cover.",fix:["Valve cover gasket / oil leak",200,650,.8]},
+          {l:"warn",t:"Coolant looks dark or old: flush recommended.",fix:["Coolant flush",120,260,1]}],
+  start:[{l:"ok",t:"Starts smoothly and idles steadily."},
+         {l:"warn",t:"Rough idle for the first few seconds: possible spark plugs or engine mounts.",fix:["Spark plugs / engine mount",150,700,.6]}],
+  inside:[{l:"ok",t:"Interior wear is consistent with the mileage."},
+          {l:"warn",t:"Heavy wear or odd staining: check carpets for dampness (leaks) and ask about previous use."}],
+  vin:[{l:"ok",t:"VIN is readable. Run a history report and a lien check."},
+       {l:"warn",t:"VIN is hard to read. Retake it and confirm it matches the registration."}],
+  under:[{l:"ok",t:"Only light surface rust on exhaust and suspension, which is normal."},
+         {l:"bad",t:"Rust spots on the frame or rocker panels. Get a hoist inspection.",fix:["Rust treatment / repair",500,2800,1]}]
+};
+
+/* Curated sample listings for "Find deals around you" (fictional) */
+var SAMPLES = [
+  {id:1,model:"Honda Civic",year:2018,km:98000,price:13900,dist:3,trim:"LX",desc:"One owner. Full service records at the Honda dealer. Winter tires included. Clean ICBC history. Non-smoker."},
+  {id:2,model:"Toyota Corolla",year:2015,km:165000,price:8500,dist:6,trim:"LE",desc:"Runs great. Needs new brakes and tires. Check engine light is on, probably a sensor. Sold as-is, cash only."},
+  {id:3,model:"Toyota RAV4",year:2020,km:72000,price:28900,dist:9,trim:"XLE AWD",desc:"Dealer serviced. Clean CARFAX, no accidents. Highway commuter. Service records available. Winter tires on rims."},
+  {id:4,model:"Mazda3",year:2017,km:120000,price:9900,dist:12,trim:"GS",desc:"Small rust spots on the rear wheel arches. Regular oil changes. Selling because we're moving."},
+  {id:5,model:"Ford F-150",year:2019,km:110000,price:38500,dist:17,trim:"XLT",desc:"Tow package, used for work. Some bed scratches. No service records but runs strong."},
+  {id:6,model:"Subaru Outback",year:2013,km:190000,price:6500,dist:21,trim:"2.5i",desc:"Rebuilt title, accident repaired, drives fine. Needs some work on the suspension."},
+  {id:7,model:"Hyundai Elantra",year:2021,km:45000,price:8900,dist:26,trim:"Preferred",desc:"Urgent sale, I'm out of the country for work. Price is firm. Send an e-transfer deposit to hold it and the car will be shipped."},
+  {id:8,model:"Volkswagen Jetta",year:2016,km:135000,price:7400,dist:33,trim:"Trendline",desc:"Timing chain replaced at 110,000 km with receipts. New tires. Check engine light diagnosed and fixed. Service records."},
+  {id:9,model:"Toyota Tacoma",year:2018,km:130000,price:29900,dist:38,trim:"SR5",desc:"Two owners. Service history at Toyota. Small dent on the tailgate. Clean title."},
+  {id:10,model:"Honda CR-V",year:2014,km:155000,price:10900,dist:44,trim:"EX",desc:"Well maintained, all records, new brakes last year. Winter tires on rims. Single owner."}
+];
+
+/* ---------- Helpers ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function money(n){return "$"+Math.round(n).toLocaleString("en-CA");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function hash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return Math.abs(h);}
+function findModel(text){text=text||"";for(var i=0;i<MODELS.length;i++){if(MODELS[i].re.test(text)||MODELS[i].key.toLowerCase()===text.toLowerCase())return MODELS[i];}return null;}
+
+/* ---------- Listing reader: pulls year, price, km, model out of pasted text ---------- */
+function parseListing(text){
+  var out={model:"",year:"",price:"",km:""};
+  var y=text.match(/\b(19[89]\d|20[0-3]\d)\b/); if(y)out.year=y[1];
+  var prices=(text.match(/\$\s?(\d{1,3}(?:,\d{3})+|\d{3,6})/g)||[]).map(function(s){return +s.replace(/[^\d]/g,"");}).filter(function(n){return n>=500;});
+  if(prices.length)out.price=String(prices[0]);
+  var k=text.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s?(?:km|kms|kilomet)/i);
+  if(k)out.km=k[1].replace(/,/g,"");
+  else{var k2=text.match(/\b(\d{2,3})\s?k\s?(?:km)?\b/i);if(k2)out.km=String(+k2[1]*1000);}
+  var m=findModel(text); if(m)out.model=m.key;
+  return out;
+}
+
+/* =====================================================================
+   THE "AI" ENGINE (simulated). Input: listing + captured media.
+   Output: a result object the UI renders. Swap this for a real model.
+   ===================================================================== */
+function analyze(l, media){
+  media=media||{};
+  var m=findModel(l.model);
+  var year=+l.year, price=+l.price, km=+l.km||0;
+  var age=Math.max(0,THIS_YEAR-year);
+  var text=((l.desc||"")+" "+(l.model||"")).toLowerCase();
+
+  /* 1. Fair market value */
+  var base=m?m.base:30000, dep=m?m.dep:.92;
+  var fair=base*Math.max(.18,Math.pow(dep,age));
+  fair+=clamp((age*16000-km)*0.05,-fair*.2,fair*.2);
+  fair=Math.max(800,Math.round(fair/50)*50);
+
+  /* 2. Repairs: [name, low, high, weight (1 = needed, <1 = likely), source] */
+  var repairs=[];
+  function add(n,lo,hi,w,src){repairs.push({name:n,lo:lo,hi:hi,w:w,src:src});}
+  if(km>60000)  add("Brake pads & rotors",400,900,.5,"Mileage");
+  if(km>70000)  add("Tires",700,1500,.5,"Mileage");
+  if(km>90000)  add("Transmission fluid service",250,450,.5,"Mileage");
+  if(km>100000) add("Belts, spark plugs & major service",600,1300,.5,"Mileage");
+  if(km>130000) add("Suspension (shocks, bushings)",800,1900,.5,"Mileage");
+  if(age>=6)    add("Battery",200,350,.5,"Age");
+  if(age>=9)    add("A/C service or repair",300,1100,.5,"Age");
+
+  var flags=[], pos=[], penalty=0, bonus=0;
+  if(/check engine|engine light|cel\b/.test(text)){add("Check engine light diagnosis & repair",300,2500,1,"Listing");flags.push("Check engine light is on, so the cause is unknown.");}
+  if(/rust/.test(text)){add("Rust treatment / repair",600,3000,1,"Listing");flags.push("Rust is mentioned in the listing.");}
+  if(/needs|need some|requires|not working|doesn'?t work|issue|leak/.test(text)){add("Repairs the seller admits to",500,1500,1,"Listing");flags.push("The seller admits the car needs work.");}
+  if(/salvage|rebuilt|written off|write-off/.test(text)){fair=Math.round(fair*.7/50)*50;penalty+=1.5;flags.push("Rebuilt/salvage title: lower resale, harder to insure and finance.");}
+  if(/accident|collision|damage|icbc claim/.test(text) && !/no accident|clean/.test(text)){penalty+=1;flags.push("Past accident or damage mentioned.");}
+  if(/as-?is|sold as is/.test(text)){penalty+=.4;flags.push("Sold as-is: no recourse if something fails, so get an inspection.");}
+  if(/no (service )?(records|history)|without records/.test(text)){penalty+=.7;flags.push("No service records.");}
+  var scam=/deposit|e-?transfer|western union|gift card|shipp|out of (the )?country|overseas|escrow|sight unseen|price is firm.*urgent/.test(text);
+  if(scam){penalty+=4;flags.push("SCAM WARNING: deposit-before-viewing, shipping and 'out of the country' are classic fraud signs.");}
+  if(/(service|maintenance) (records|history)|all records|receipts/.test(text) && !/no (service )?(records|history)/.test(text)){bonus+=.6;pos.push("Service records are available.");}
+  if(/one owner|single owner|1 owner/.test(text)){bonus+=.4;pos.push("Single owner.");}
+  if(/winter tires/.test(text)){bonus+=.2;pos.push("Winter tires included, which is worth about $600+.");}
+  if(/clean (carfax|title|icbc)|no accidents/.test(text)){bonus+=.4;pos.push("Seller states a clean history.");}
+  if(/timing chain replaced|new tires|new brakes/.test(text)){bonus+=.3;pos.push("Recent major maintenance is mentioned.");}
+
+  /* 3. Simulated photo/video analysis */
+  var findings=[], captured=0;
+  SLOTS.forEach(function(s){
+    var files=media[s.id]||[]; if(!files.length)return; captured++;
+    var opts=PHOTO_FINDINGS[s.id]||[]; if(!opts.length)return;
+    var f=opts[hash(files[0].name+files[0].size)%opts.length];
+    findings.push({slot:s,level:f.l,text:f.t,file:files[0]});
+    if(f.fix){
+      /* a tire photo showing low tread replaces the generic mileage tire estimate */
+      if(s.id==="tires"){repairs=repairs.filter(function(r){return r.name!=="Tires";});}
+      add(f.fix[0],f.fix[1],f.fix[2],f.fix[3],"Photo");
+    }
+  });
+  var missing=SLOTS.filter(function(s){return !(media[s.id]||[]).length;});
+
+  /* 4. Totals */
+  var expected=0,lo=0,hi=0;
+  repairs.forEach(function(r){expected+=((r.lo+r.hi)/2)*r.w;hi+=r.hi;if(r.w>=1)lo+=r.lo;});
+  expected=Math.round(expected/50)*50;
+  repairs.sort(function(a,b){return b.w-a.w || b.hi-a.hi;});
+
+  /* 5. Score 1-10 */
+  var net=fair-expected;
+  var margin=(net-price)/fair;
+  var tooCheap=price<fair*.55 && !scam;
+  var score=5.5+margin*14+bonus-penalty-(tooCheap?1.5:0);
+  if(scam)score=Math.min(score,2);
+  score=Math.round(clamp(score,1,10));
+  if(tooCheap)flags.push("Priced far below market. Find out why before getting excited: hidden damage, lien or title issue.");
+
+  var verdict, tone;
+  if(scam){verdict="Likely scam";tone="bad";}
+  else if(score>=9){verdict="Great deal";tone="good";}
+  else if(score>=7){verdict="Good deal";tone="good";}
+  else if(score>=5){verdict="Fair price";tone="ok";}
+  else if(score>=3){verdict="Overpriced or risky";tone="warn";}
+  else {verdict="Walk away";tone="bad";}
+
+  /* 6. Explanation */
+  var why=[];
+  var diff=fair-price;
+  why.push(diff>=0
+    ? "Asking "+money(price)+" is "+money(diff)+" ("+Math.round(diff/fair*100)+"%) below the estimated market value of "+money(fair)+"."
+    : "Asking "+money(price)+" is "+money(-diff)+" ("+Math.round(-diff/fair*100)+"%) above the estimated market value of "+money(fair)+".");
+  why.push("Likely repairs of about "+money(expected)+" bring the true cost to about "+money(price+expected)+".");
+  if(!m)why.push("This model is not in the demo database, so the market value uses a generic estimate.");
+  flags.forEach(function(f){why.push(f);});
+  pos.forEach(function(p){why.push(p);});
+  var confidence=captured>=6?"High":captured>=3?"Medium":"Low";
+
+  /* 7. Offer */
+  var target=Math.min(price*.95, fair-expected);
+  var offer=Math.max(300,Math.round(target/50)*50);
+
+  /* 8. Look-outs and owner questions */
+  var look=[];
+  if(m)m.watch.forEach(function(w){look.push(w);});
+  look.push("Cold start: listen for ticking, grinding or rough idle");
+  look.push("Test drive: braking in a straight line, steering pull, shifting, warning lights");
+  look.push("Check the VIN matches the registration and the car; run a CARFAX and a lien check");
+  if(km>100000)look.push("High mileage: look for fluid leaks and worn suspension (clunks over bumps)");
+  if(age>=8)look.push("Rubber and plastics: cracked hoses, brittle trim, sagging headliner");
+  look.push("Book an independent pre-purchase inspection at a shop you choose");
+
+  var asks=[];
+  if(m)m.ask.forEach(function(a){asks.push(a);});
+  asks.push("Why are you selling the car?");
+  asks.push("Do you have service records and the original owner's manual and keys?");
+  asks.push("Has it ever been in an accident or had an ICBC claim? Can I see the history report?");
+  asks.push("Is there any lien on the vehicle, and are you the registered owner?");
+  if(km>100000)asks.push("Has the timing belt or chain, water pump and transmission fluid been done?");
+  if(flags.length)asks.push("Can you explain the issues mentioned in the listing and will you lower the price to cover them?");
+  asks.push("Can I take it to my own mechanic for an inspection before I buy?");
+
+  var partsList=PARTS.map(function(p){return {name:p.name,pct:p.pct,value:fair*p.pct/100,tip:p.tip};});
+
+  return {
+    title:year+" "+(m?m.key:(l.model||"Vehicle")),
+    listing:{model:l.model,year:year,price:price,km:km,desc:l.desc||""},
+    fair:fair,price:price,score:score,verdict:verdict,tone:tone,why:why,
+    repairs:repairs,expected:expected,lo:lo,hi:hi,offer:offer,
+    findings:findings,missing:missing,captured:captured,confidence:confidence,
+    parts:partsList,look:look,asks:asks,scam:scam,source:"demo"
+  };
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+var state={tab:"listing",listing:{model:"",year:"",price:"",km:"",desc:""},media:{},result:null,saved:[],nearby:{radius:50,maxPrice:40000,sort:"score"}};
+
+function loadSaved(){try{var s=localStorage.getItem("afterlife-saved");if(s)state.saved=JSON.parse(s)||[];}catch(e){}}
+function persist(){try{localStorage.setItem("afterlife-saved",JSON.stringify(state.saved));}catch(e){}}
+
+function toast(msg){var t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2400);}
+function tonePill(t){return t==="good"?"p-good":t==="ok"?"p-ok":t==="warn"?"p-warn":"p-bad";}
+function toneColor(t){return t==="good"?"var(--good)":t==="ok"?"var(--ok)":t==="warn"?"var(--warn)":"var(--bad)";}
+
+var TABS=[["listing","📋","Listing"],["inspect","📸","Inspect"],["verdict","🏁","Verdict"],["nearby","📍","Nearby"]];
+function renderNav(){
+  $("#nav").innerHTML=TABS.map(function(t){
+    return '<button data-act="tab" data-id="'+t[0]+'" class="'+(state.tab===t[0]?"on":"")+'"><span>'+t[1]+'</span>'+t[2]+'</button>';
+  }).join("");
+}
+function go(tab){state.tab=tab;render();window.scrollTo(0,0);}
+
+function render(){
+  renderNav();
+  var v=state.tab==="listing"?viewListing():state.tab==="inspect"?viewInspect():state.tab==="verdict"?viewVerdict():viewNearby();
+  $("#app").innerHTML=v;
+}
+
+/* ----- Listing tab ----- */
+function viewListing(){
+  var L=state.listing;
+  var models=MODELS.map(function(m){return '<option value="'+esc(m.key)+'">';}).join("");
+  return ''+
+  '<h2>Size up a car</h2>'+
+  '<p class="muted">Paste a listing from Kijiji, Facebook Marketplace or Autotrader, or fill in the details yourself.</p>'+
+  '<div class="card">'+
+    '<label for="desc">Listing text</label>'+
+    '<textarea id="desc" data-field="desc" placeholder="Paste the title, price and description here...">'+esc(L.desc)+'</textarea>'+
+    '<button class="btn2" style="width:100%;margin-top:10px" data-act="read">✨ Read the listing</button>'+
+    '<div class="chips"><span class="muted" style="width:100%;margin:0">Or try an example:</span>'+
+      [1,2,7].map(function(id){var s=SAMPLES.filter(function(x){return x.id===id;})[0];return '<button class="chip" data-act="sample" data-id="'+id+'">'+s.year+' '+esc(s.model)+'</button>';}).join("")+
+    '</div>'+
+  '</div>'+
+  '<div class="card">'+
+    '<h3>Vehicle details</h3>'+
+    '<label for="model">Make & model</label>'+
+    '<input id="model" data-field="model" list="models" placeholder="e.g. Honda Civic" value="'+esc(L.model)+'"><datalist id="models">'+models+'</datalist>'+
+    '<div class="row"><div><label for="year">Year</label><input id="year" data-field="year" inputmode="numeric" placeholder="2018" value="'+esc(L.year)+'"></div>'+
+    '<div><label for="km">Kilometres</label><input id="km" data-field="km" inputmode="numeric" placeholder="98000" value="'+esc(L.km)+'"></div></div>'+
+    '<label for="price">Asking price (CAD)</label>'+
+    '<input id="price" data-field="price" inputmode="numeric" placeholder="13900" value="'+esc(L.price)+'">'+
+    '<button class="btn" data-act="analyze">Analyze this car</button>'+
+    '<p class="note">Tip: add photos and video on the Inspect tab first for a more accurate score.</p>'+
+  '</div>';
+}
+
+/* ----- Inspect tab ----- */
+function mediaCount(){return SLOTS.filter(function(s){return (state.media[s.id]||[]).length;}).length;}
+function viewInspect(){
+  var n=mediaCount(), pct=Math.round(n/SLOTS.length*100);
+  var slots=SLOTS.map(function(s){
+    var files=state.media[s.id]||[];
+    var thumbs=files.map(function(f,i){
+      var el=f.type.indexOf("video")===0?'<video src="'+f.url+'" muted playsinline></video>':'<img src="'+f.url+'" alt="">';
+      return '<div class="thumb">'+el+'<b data-act="rm" data-slot="'+s.id+'" data-i="'+i+'" title="Remove">×</b></div>';
+    }).join("");
+    return '<div class="slot"><div style="font-size:26px">'+s.icon+'</div><div class="t">'+
+      '<div><b>'+s.title+'</b> '+(files.length?'<span class="done">✓</span>':'')+'</div>'+
+      '<div class="muted">'+s.tip+'</div>'+
+      (thumbs?'<div class="thumbs">'+thumbs+'</div>':'')+
+      '</div><div class="upl"><button class="btn2">'+(files.length?'Add':'Capture')+'</button>'+
+      '<input type="file" accept="'+s.types+'" multiple data-act="file" data-slot="'+s.id+'" aria-label="Add photo or video: '+s.title+'"></div></div>';
+  }).join("");
+  return ''+
+  '<h2>In-person inspection</h2>'+
+  '<p class="muted">Take these shots when you see the car. Our AI scans them for problems and adds repair costs to your verdict.</p>'+
+  '<div class="card"><b>'+n+' of '+SLOTS.length+' captured</b><div class="prog"><i style="width:'+pct+'%"></i></div>'+
+  '<span class="muted">'+(n>=6?"Great coverage, so confidence will be high.":n>=3?"Good start. A few more shots will sharpen the estimate.":"Capture at least 3 shots for a more reliable score.")+'</span></div>'+
+  '<div class="card" style="padding:4px 16px">'+slots+'</div>'+
+  '<button class="btn" data-act="analyze">'+(state.result?"Re-run analysis with my media":"Analyze this car")+'</button>'+
+  '<p class="note">'+(AI.ready?"Photos are shrunk and sent to the AI only when you tap Analyze. This app doesn't store them.":"Your media stays on this device in demo mode.")+'</p>';
+}
+
+/* ----- Verdict tab ----- */
+function ring(score,tone){
+  var C=2*Math.PI*44, d=(score/10)*C;
+  return '<svg width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="Deal score '+score+' out of 10">'+
+    '<circle cx="54" cy="54" r="44" fill="none" stroke="var(--line)" stroke-width="10"/>'+
+    '<circle cx="54" cy="54" r="44" fill="none" stroke="'+toneColor(tone)+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+d.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 54 54)"/>'+
+    '<text x="54" y="58" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">'+score+'</text>'+
+    '<text x="54" y="76" text-anchor="middle" font-size="11" fill="var(--muted)">out of 10</text></svg>';
+}
+function viewVerdict(){
+  var r=state.result;
+  if(!r)return '<div class="empty"><div class="e">🏁</div><h2>No verdict yet</h2><p>Analyze a car and your deal score, repair estimate and negotiation tips will show up here.</p><button class="btn" data-act="tab" data-id="listing">Enter a listing</button></div>';
+  var saved=state.saved.some(function(s){return s.title===r.title && s.price===r.price;});
+  var icons={bad:"🔴",warn:"🟠",ok:"🟢"};
+  var repairs=r.repairs.length?r.repairs.map(function(x){
+    var tag=x.w>=1?'<span class="pill p-bad">Needed</span>':'<span class="pill p-warn">Likely</span>';
+    return '<li><div style="flex:1"><b>'+esc(x.name)+'</b><br>'+tag+' <span class="muted">'+x.src+'</span></div><div class="cost">'+money(x.lo)+'–'+money(x.hi)+'</div></li>';
+  }).join(""):'<li>No major repairs expected. Nice!</li>';
+  var maxPct=Math.max.apply(null,r.parts.map(function(p){return p.pct;}))||1;
+  var parts=r.parts.map(function(p){
+    return '<li style="display:block"><div style="display:flex;justify-content:space-between"><b>'+esc(p.name)+'</b><span class="cost" style="padding:0">'+money(p.value)+'</span></div>'+
+      '<div class="bar"><i style="width:'+Math.round(p.pct/maxPct*100)+'%"></i></div><div class="muted" style="margin-top:4px">'+esc(p.tip)+'</div></li>';
+  }).join("");
+  var find=r.findings.length?r.findings.map(function(f){
+    var el=f.file.type.indexOf("video")===0?'<video src="'+f.file.url+'" muted playsinline></video>':'<img src="'+f.file.url+'" alt="">';
+    return '<li><div class="thumb" style="flex:none">'+el+'</div><div style="flex:1"><b>'+f.slot.title+'</b><br><span class="muted">'+esc(f.text)+'</span></div><span class="ic">'+(f.level==="ok"?"🟢":f.level==="warn"?"🟠":"🔴")+'</span></li>';
+  }).join(""):'<li><span class="muted">No photos or video were analyzed.</span></li>';
+  var miss=r.missing.length?'<p class="note">Not captured yet: '+r.missing.map(function(s){return s.title;}).join(", ")+'. <a href="#" data-act="tab" data-id="inspect" style="color:var(--accent)">Add them</a></p>':'';
+  return ''+
+  '<div class="card"><div class="ring">'+ring(r.score,r.tone)+
+    '<div><span class="pill '+tonePill(r.tone)+'">'+esc(r.verdict)+'</span>'+
+    '<h2 style="margin:6px 0 2px">'+esc(r.title)+'</h2>'+
+    '<div class="muted">'+r.listing.km.toLocaleString("en-CA")+' km · asking '+money(r.price)+'</div>'+
+    '<div class="muted">Confidence: <b>'+r.confidence+'</b></div>'+
+    '<div style="margin-top:6px"><span class="pill '+(r.source==="ai"?"p-good":"p-warn")+'">'+(r.source==="ai"?"AI analysis by Claude":"Offline estimate")+'</span></div></div></div></div>'+
+
+  '<div class="card"><h3>Why this score</h3><ul class="clean">'+r.why.map(function(w){return '<li><span class="ic">•</span><span>'+esc(w)+'</span></li>';}).join("")+'</ul></div>'+
+
+  '<div class="card"><h3>Price check</h3>'+
+    '<div class="row"><div><div class="muted">Est. market value</div><div class="big" style="font-size:24px">'+money(r.fair)+'</div></div>'+
+    '<div><div class="muted">Repairs (expected)</div><div class="big" style="font-size:24px">'+money(r.expected)+'</div></div></div>'+
+    '<p style="margin:12px 0 0"><b>Suggested offer: '+money(r.offer)+'</b><br><span class="muted">Opening here leaves room to settle near your real value after repairs.</span></p>'+
+    (r.source==="ai"?'<p class="note">Market value is an AI estimate, not live market data. Compare it with similar listings near you before you negotiate.</p>':'')+'</div>'+
+
+  '<h2>What needs fixing</h2><div class="card"><ul class="clean">'+repairs+'</ul>'+
+    '<p class="note">Range if everything goes wrong: '+money(r.lo)+' (sure things) to '+money(r.hi)+' (worst case). "Likely" items are estimated by age and mileage; confirm with a mechanic.</p></div>'+
+
+  '<h2>Photo & video findings</h2><div class="card"><ul class="clean">'+find+'</ul>'+miss+'</div>'+
+
+  '<h2>Parts worth the most</h2><div class="card"><p class="muted" style="margin-top:0">Approximate value each part holds in this car. Inspect the big ones first, and they are also what keeps its value in a second life if the car is ever parted out.</p><ul class="clean">'+parts+'</ul></div>'+
+
+  '<h2>What to look out for</h2><div class="card"><ul class="clean">'+r.look.map(function(x){return '<li><span class="ic">👀</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul></div>'+
+
+  '<h2>Ask the owner</h2><div class="card"><ul class="clean">'+r.asks.map(function(x,i){return '<li><span class="ic">'+(i+1)+'.</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul>'+
+    '<button class="btn2" style="width:100%;margin-top:12px" data-act="copyq">Copy these questions</button></div>'+
+
+  '<button class="btn" data-act="save">'+(saved?"✓ Saved to shortlist":"⭐ Save to shortlist")+'</button>';
+}
+
+/* ----- Nearby tab ----- */
+function scoredSamples(){
+  return SAMPLES.map(function(s){
+    var r=analyze({model:s.model,year:s.year,km:s.km,price:s.price,desc:s.desc},{});
+    return {s:s,r:r};
+  });
+}
+function dealCard(x,act){
+  var r=x.r,s=x.s, diff=r.fair-r.price;
+  var line=r.scam?"Scam warning signs in the listing":(diff>=0?money(diff)+" under market":money(-diff)+" over market")+" · repairs ≈ "+money(r.expected);
+  return '<div class="card"><div class="deal"><div class="sc '+tonePill(r.tone)+'">'+r.score+'</div><div class="tx"><b>'+s.year+' '+esc(s.model)+' '+esc(s.trim||"")+'</b><br>'+
+    '<small>'+money(s.price)+' · '+s.km.toLocaleString("en-CA")+' km · '+s.dist+' km away</small><br><small>'+esc(line)+'</small></div>'+
+    '<button class="btn2" data-act="'+act+'" data-id="'+s.id+'">View</button></div></div>';
+}
+function viewNearby(){
+  var N=state.nearby;
+  var list=scoredSamples().filter(function(x){return x.s.dist<=N.radius && x.s.price<=N.maxPrice;});
+  list.sort(function(a,b){return N.sort==="score"?b.r.score-a.r.score:N.sort==="dist"?a.s.dist-b.s.dist:a.s.price-b.s.price;});
+  var shortlist=state.saved.length?'<h2>Your shortlist</h2>'+state.saved.map(function(s,i){
+    return '<div class="card"><div class="deal"><div class="sc '+tonePill(s.tone)+'">'+s.score+'</div><div class="tx"><b>'+esc(s.title)+'</b><br><small>'+money(s.price)+' · '+esc(s.verdict)+'</small></div><button class="btn2" data-act="unsave" data-id="'+i+'">Remove</button></div></div>';
+  }).join(""):'';
+  return ''+
+  '<h2>Deals around you</h2>'+
+  '<p class="muted">Sample listings with quick offline scores. Tap View for a full analysis.</p>'+
+  '<div class="card">'+
+    '<label for="radius">Distance: within <b id="rv">'+N.radius+'</b> km</label>'+
+    '<input type="range" id="radius" data-field="radius" min="5" max="50" step="1" value="'+N.radius+'">'+
+    '<label for="maxp">Max price: <b id="mv">'+money(N.maxPrice)+'</b></label>'+
+    '<input type="range" id="maxp" data-field="maxPrice" min="5000" max="40000" step="500" value="'+N.maxPrice+'">'+
+    '<label for="sort">Sort by</label>'+
+    '<select id="sort" data-field="sort"><option value="score"'+(N.sort==="score"?" selected":"")+'>Best deal first</option><option value="dist"'+(N.sort==="dist"?" selected":"")+'>Closest first</option><option value="price"'+(N.sort==="price"?" selected":"")+'>Lowest price</option></select>'+
+  '</div>'+
+  '<div id="results">'+(list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">🔍</div>No listings match. Try a wider distance or higher price.</div>')+'</div>'+
+  shortlist;
+}
+
+/* ----- Real AI (talks to server.py) ----- */
+var AI={ready:false,model:"",busy:false};
+function setMode(){
+  var el=$("#mode"); if(!el)return;
+  el.className="demo"+(AI.ready?" live":"");
+  el.textContent=AI.ready?"AI LIVE":"DEMO MODE";
+  el.title=AI.ready?("Powered by Claude ("+AI.model+")"):"No AI server connected: using offline estimates";
+}
+function checkStatus(){
+  fetch("/api/status").then(function(r){return r.json();}).then(function(j){AI.ready=!!j.ai;AI.model=j.model||"";setMode();render();})
+  .catch(function(){AI.ready=false;setMode();});
+}
+function loadImg(url){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=function(){rej(new Error("decode"));};im.src=url;});}
+function drawScaled(src,w,h,max){
+  var sc=Math.min(1,max/Math.max(w,h)), cw=Math.max(1,Math.round(w*sc)), ch=Math.max(1,Math.round(h*sc));
+  var c=document.createElement("canvas"); c.width=cw; c.height=ch;
+  c.getContext("2d").drawImage(src,0,0,cw,ch);
+  return c.toDataURL("image/jpeg",0.8);
+}
+function imageToData(f){return loadImg(f.url).then(function(im){return [drawScaled(im,im.naturalWidth,im.naturalHeight,1024)];});}
+function videoFrames(f){
+  return new Promise(function(res){
+    var v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="auto"; v.src=f.url;
+    var out=[],times=[],i=0,done=false;
+    function finish(){if(!done){done=true;res(out);}}
+    function seek(){if(i>=times.length){finish();return;}v.currentTime=times[i];}
+    v.onerror=finish;
+    v.onloadedmetadata=function(){
+      var d=v.duration; if(!isFinite(d)||d<=0){finish();return;}
+      times=[0.1,d/2,d-0.2].map(function(t){return Math.min(Math.max(0.05,t),Math.max(0.05,d-0.05));});
+      seek();
+    };
+    v.onseeked=function(){try{out.push(drawScaled(v,v.videoWidth,v.videoHeight,768));}catch(e){} i++; seek();};
+    setTimeout(finish,10000);
+  });
+}
+/* Shrinks photos and grabs video frames so uploads are small and cheap */
+function buildImages(){
+  var jobs=[];
+  SLOTS.forEach(function(s){
+    (state.media[s.id]||[]).slice(0,2).forEach(function(f){
+      var isVid=f.type.indexOf("video")===0;
+      jobs.push((isVid?videoFrames(f):imageToData(f)).then(function(list){
+        return list.map(function(d){return {slot:s.id,kind:isVid?"video":"photo",data:d};});
+      }).catch(function(){return [];}));
+    });
+  });
+  return Promise.all(jobs).then(function(parts){
+    var all=[].concat.apply([],parts);
+    return all.slice(0,20);
+  });
+}
+function callAI(payload){
+  var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},110000);
+  return fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"afterlife"},body:JSON.stringify(payload),signal:ctl.signal})
+  .then(function(r){return r.json().catch(function(){return {};}).then(function(j){clearTimeout(t);if(!r.ok)throw new Error(j.error||("Server error "+r.status));return j;});})
+  .catch(function(e){clearTimeout(t);throw (e&&e.name==="AbortError")?new Error("The AI took too long."):e;});
+}
+function toneFor(score,scam){
+  if(scam)return {verdict:"Likely scam",tone:"bad"};
+  if(score>=9)return {verdict:"Great deal",tone:"good"};
+  if(score>=7)return {verdict:"Good deal",tone:"good"};
+  if(score>=5)return {verdict:"Fair price",tone:"ok"};
+  if(score>=3)return {verdict:"Overpriced or risky",tone:"warn"};
+  return {verdict:"Walk away",tone:"bad"};
+}
+function arr(v,n){return (Array.isArray(v)?v:[]).filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,n||12);}
+/* Turns Claude's answer into the same result object the offline engine makes */
+function fromAI(a,l){
+  a=a||{};
+  var fair=Math.round(+a.fair_value||0); if(fair<300)throw new Error("The AI gave no usable value.");
+  var price=+l.price, scam=a.scam_risk==="high";
+  var repairs=(Array.isArray(a.repairs)?a.repairs:[]).slice(0,14).map(function(r){
+    var lo=Math.max(0,Math.round(+r.low||0)), hi=Math.max(lo,Math.round(+r.high||0));
+    return {name:String(r.name||"Repair"),lo:lo,hi:hi,w:r.certainty==="needed"?1:.5,src:String(r.source||"AI")};
+  });
+  var expected=0,lo=0,hi=0;
+  repairs.forEach(function(r){expected+=((r.lo+r.hi)/2)*r.w;hi+=r.hi;if(r.w>=1)lo+=r.lo;});
+  expected=Math.round(expected/50)*50;
+  repairs.sort(function(x,y){return y.w-x.w||y.hi-x.hi;});
+  var score=clamp(Math.round(+a.score||5),1,10); if(scam)score=Math.min(score,2);
+  var t=toneFor(score,scam);
+  var findings=[];
+  (Array.isArray(a.findings)?a.findings:[]).forEach(function(f){
+    var slot=SLOTS.filter(function(s){return s.id===f.slot;})[0];
+    var file=slot&&(state.media[slot.id]||[])[0];
+    if(slot&&file&&f.text)findings.push({slot:slot,level:(f.level==="ok"||f.level==="bad")?f.level:"warn",text:String(f.text),file:file});
+  });
+  var captured=mediaCount();
+  var parts=(Array.isArray(a.parts)?a.parts:[]).slice(0,10).map(function(p){
+    var pct=clamp(+p.pct||0,0,100); return {name:String(p.name||"Part"),pct:pct,value:fair*pct/100,tip:String(p.tip||"")};
+  }).filter(function(p){return p.pct>0;}).sort(function(x,y){return y.pct-x.pct;});
+  var why=arr(a.why,8);
+  var m=findModel(l.model);
+  var offer=Math.round((+a.offer||Math.min(price*.95,fair-expected))/50)*50;
+  return {
+    title:(String(a.vehicle||"").trim()||(l.year+" "+(m?m.key:l.model))),
+    listing:{model:l.model,year:+l.year,price:price,km:+l.km||0,desc:l.desc||""},
+    fair:fair,price:price,score:score,verdict:t.verdict,tone:t.tone,why:why,
+    repairs:repairs,expected:expected,lo:lo,hi:hi,offer:Math.max(300,offer),
+    findings:findings,
+    missing:SLOTS.filter(function(s){return !(state.media[s.id]||[]).length;}),
+    captured:captured,confidence:(["Low","Medium","High"].indexOf(a.confidence)>=0?a.confidence:(captured>=6?"High":captured>=3?"Medium":"Low")),
+    parts:parts,look:arr(a.look_out_for,10),asks:arr(a.ask_owner,10),scam:scam,source:"ai"
+  };
+}
+
+/* ----- Actions ----- */
+function runAnalysis(){
+  var L=state.listing;
+  if(AI.busy)return;
+  if(!L.model||!+L.year||!+L.price){toast("Add a make & model, year and price first.");go("listing");return;}
+  var live=AI.ready;
+  var steps=live?["Reading the listing…","Preparing your photos…","Claude is inspecting the car…","Estimating repair costs…","Scoring the deal…"]
+                :["Reading the listing…","Comparing against market prices…","Scanning your photos & video…","Estimating repair costs…","Scoring the deal…"];
+  var ov=$("#overlay"), box=$("#steps"); ov.className="on"; AI.busy=true; var i=0;
+  function paint(){box.innerHTML=steps.map(function(s,j){return '<div class="step '+(j===i?"now":"")+'">'+(j<i?"✓ ":j===i?"› ":"")+s+'</div>';}).join("");}
+  paint();
+  var timer=setInterval(function(){if(i<steps.length-1){i++;paint();}},live?2500:420);
+  function finish(res,note){clearInterval(timer);ov.className="";AI.busy=false;state.result=res;go("verdict");if(note)toast(note);}
+  function offline(note){var r=analyze(L,state.media);r.source="demo";finish(r,note);}
+  if(!live){setTimeout(function(){offline();},steps.length*420+150);return;}
+  buildImages().then(function(images){
+    return callAI({listing:{model:L.model,year:L.year,km:L.km,price:L.price,desc:L.desc},images:images});
+  }).then(function(j){
+    finish(fromAI(j.analysis,L));
+  }).catch(function(e){
+    offline("AI unavailable: "+((e&&e.message)||"unknown error")+" Showing an offline estimate.");
+  });
+}
+
+function addFiles(slot,fileList){
+  var arr=state.media[slot]||[];
+  for(var i=0;i<fileList.length&&arr.length<3;i++){
+    var f=fileList[i];
+    arr.push({name:f.name,size:f.size,type:f.type||"image/jpeg",url:URL.createObjectURL(f)});
+  }
+  state.media[slot]=arr;
+  render();
+}
+
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("Questions copied");},function(){toast("Couldn't copy. Select the text manually.");});}
+  else toast("Copy isn't supported in this browser.");
+}
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]"); if(!el)return;
+  var act=el.getAttribute("data-act"), id=el.getAttribute("data-id");
+  if(act==="file")return;
+  if(el.tagName==="A")e.preventDefault();
+  if(act==="tab")go(id);
+  else if(act==="read"){
+    var p=parseListing(state.listing.desc||"");
+    if(!state.listing.desc){toast("Paste a listing first.");return;}
+    ["model","year","price","km"].forEach(function(k){if(p[k])state.listing[k]=p[k];});
+    var got=["model","year","price","km"].filter(function(k){return p[k];}).length;
+    render(); toast(got?"Filled in "+got+" of 4 details. Check them below.":"Couldn't find details. Please type them in.");
+  }
+  else if(act==="sample"){
+    var s=SAMPLES.filter(function(x){return x.id==+id;})[0];
+    state.listing={model:s.model,year:String(s.year),price:String(s.price),km:String(s.km),desc:s.desc};
+    render();toast("Example loaded. Tap Analyze!");
+  }
+  else if(act==="analyze")runAnalysis();
+  else if(act==="rm"){
+    var slot=el.getAttribute("data-slot"), i=+el.getAttribute("data-i");
+    var f=state.media[slot][i]; try{URL.revokeObjectURL(f.url);}catch(x){}
+    state.media[slot].splice(i,1); render();
+  }
+  else if(act==="openSample"){
+    var s2=SAMPLES.filter(function(x){return x.id==+id;})[0];
+    state.listing={model:s2.model,year:String(s2.year),price:String(s2.price),km:String(s2.km),desc:s2.desc};
+    state.media={}; runAnalysis();
+  }
+  else if(act==="copyq"&&state.result){copyText(state.result.asks.map(function(q,i){return (i+1)+". "+q;}).join("\n"));}
+  else if(act==="save"&&state.result){
+    var r=state.result;
+    if(!state.saved.some(function(s){return s.title===r.title&&s.price===r.price;})){
+      state.saved.push({title:r.title,price:r.price,score:r.score,tone:r.tone,verdict:r.verdict});persist();toast("Saved to shortlist");
+    }
+    render();
+  }
+  else if(act==="unsave"){state.saved.splice(+id,1);persist();render();}
+});
+
+document.addEventListener("change",function(e){
+  var el=e.target;
+  if(el.getAttribute("data-act")==="file"&&el.files&&el.files.length){addFiles(el.getAttribute("data-slot"),el.files);}
+  else if(el.getAttribute("data-field")==="sort"){state.nearby.sort=el.value;render();}
+});
+document.addEventListener("input",function(e){
+  var el=e.target, f=el.getAttribute("data-field"); if(!f)return;
+  if(f==="radius"||f==="maxPrice"){
+    state.nearby[f]=+el.value;
+    $("#rv").textContent=state.nearby.radius; $("#mv").textContent=money(state.nearby.maxPrice);
+    var N=state.nearby;
+    var list=scoredSamples().filter(function(x){return x.s.dist<=N.radius&&x.s.price<=N.maxPrice;});
+    list.sort(function(a,b){return N.sort==="score"?b.r.score-a.r.score:N.sort==="dist"?a.s.dist-b.s.dist:a.s.price-b.s.price;});
+    $("#results").innerHTML=list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">🔍</div>No listings match. Try a wider distance or higher price.</div>';
+  }
+  else if(f in state.listing){state.listing[f]=el.value;}
+});
+
+if(typeof document!=="undefined"&&document.getElementById("app")){loadSaved();render();setMode();checkStatus();}
+</script>
+</body>
+</html>
