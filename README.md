@@ -1,24 +1,69 @@
 # Second Gear
 
-AI assistant for buying used cars. Paste a listing, capture photos/video in person, get a 1-10 deal score,
-repair costs, parts values, what to look out for, and questions to ask the owner.
+**An AI co-pilot for buying a used car.** Paste a listing, inspect the car in person with your phone,
+and get a 1–10 deal score, a repair budget, and the exact questions to ask the seller.
 
-## Run it (needs only Python 3, no installs)
+## The problem
+Buying a used car privately is stressful, especially for first-time buyers. Sellers can leave out
+problems, misstate the year or mileage, or run outright scams, and most buyers don't know what a
+fair price is or what to check. We have all dealt with this problem in our lives, especially Grayson 
+who had to buy a used car on Facebook Marketplace last month.
 
-1. Get an API key at https://console.anthropic.com (set a low spending limit there).
-2. Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`.
-3. Run `python3 server.py` and open http://localhost:8000
-   - For your phone on the same Wi-Fi: `python3 server.py --lan`, then open the address it prints.
-4. The badge at the top says **AI LIVE** when the key works, or **DEMO MODE** (offline estimates) when it doesn't.
+## What it does
+- **Deal score (1–10):** compares the asking price to an estimated fair value minus expected repairs.
+- **Guided inspection:** walks you through 8 photo spots (tires, odometer, engine bay, VIN plate,
+  underbody and more). Claude reviews your photos and flags anything that contradicts the listing.
+- **Repair budget:** likely costs in CAD at typical BC shop prices.
+- **Scam detection:** flags red flags like deposits before viewing, shipping, or pressure to act fast.
+- **Questions to ask the owner:** specific to the model and year.
+- **VIN checker (`vin-check.html`):** decodes a VIN with the free NHTSA database and warns you
+  if the seller's year or make doesn't match.
+- **Works offline:** if the AI is unavailable, it falls back to a built-in estimator and says so.
 
-## Files
-- `index.html`  the whole app (mobile-friendly)
-- `server.py`   backend: keeps the key private, sends listing + photos to Claude, returns structured results
-- `vin-check.html`  standalone VIN checker: decodes a VIN with the free NHTSA service and flags when the seller's year/make doesn't match
-- `.env.example` template for your key. Copy it to `.env` (ignored by git, so the key never gets uploaded)
+## Theme
+Second Gear fits into the hackathon theme by giving used cars a second life. If the process of buying
+used cars becomes easier, it will be less intimidating for the average person. 
 
-## Notes
-- Default model is `claude-haiku-5-5` (about 0.2 cents per analysis). Set `ANTHROPIC_MODEL=claude-sonnet-5-5` for deeper analysis.
-- `HOURLY_LIMIT` (default 60) caps analyses per hour to protect your bill.
-- If the AI call fails during a demo, the app falls back to the offline estimator and says so.
-- Market values are AI estimates, not live market data.
+## How it works
+1. The web page (`index.html`) collects the listing and your photos, and shrinks them on your phone.
+2. A small Python server (`server.py`) sends them to Claude. The API key stays on the server
+   and is never sent to the browser.
+3. Claude must answer in a fixed format, so every result (score, repairs, findings) lands in
+   the right place on screen.
+
+## Tech stack
+- **Front end:** HTML, CSS, JavaScript (no frameworks)
+- **Back end:** Python 3 (standard library only, nothing to install)
+- **AI:** Anthropic Claude API (`claude-haiku-5-5`) with tool use for structured output
+- **Data:** NHTSA vPIC VIN decoder API
+- **AI tools used to build it:** Claude Code to explain and build code elements.
+
+## Run it
+1. Install Python 3.
+2. Get an API key at https://console.anthropic.com and set a low spending limit.
+3. Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`.
+4. Run `python3 server.py`, then open http://localhost:8000
+   (on a phone on the same Wi-Fi: `python3 server.py --lan`).
+5. To try the VIN checker, open `vin-check.html` directly in your browser.
+
+No key? The app still runs in **DEMO MODE** using offline estimates.
+
+## Security and safety
+- The API key lives only in `.env`, which git ignores.
+- The server only accepts requests from the app itself, and caps AI calls per hour
+  (`HOURLY_LIMIT`) to protect the bill.
+- Seller text is treated as untrusted, so a listing can't give the AI instructions.
+
+## Limitations and next steps
+- Prices are AI estimates, not live market data. Next: connect a real pricing source.
+- The VIN checker is a separate page. Next: build it into the main flow.
+- Built for a single demo server. Next: host it online and save results to a database.
+
+## Team
+| [Rod] | [Built the AI analysis app and server] |
+| [Silas] | [Built the VIN checker] |
+| [Dash] | [Repo cleanup, testing] |
+| [Mateo] | [Pitch, testing, and demo] |
+| [Grayson] | [Idea creation, testing, and demo] |
+
+Built at [BCHacks 7.0], [November 2026].
