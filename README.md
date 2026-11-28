@@ -14,7 +14,8 @@ repair costs, parts values, what to look out for, and questions to ask the owner
 ## Files
 - `index.html`  the whole app (mobile-friendly)
 - `server.py`   backend: keeps the key private, sends listing + photos to Claude, returns structured results
-- `.env`        your key (never share or commit it)
+- `SILAS CODE.html`  standalone VIN checker: decodes a VIN with the free NHTSA service and flags when the seller's year/make doesn't match
+- `.env.example` template for your key. Copy it to `.env` (ignored by git, so the key never gets uploaded)
 
 ## Notes
 - Default model is `claude-haiku-5-5` (about 0.2 cents per analysis). Set `ANTHROPIC_MODEL=claude-sonnet-5-5` for deeper analysis.
