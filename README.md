@@ -50,9 +50,9 @@ No key? The app still runs in **DEMO MODE** using offline estimates.
 
 ## Security and safety
 - The API key lives only in `.env`, which git ignores.
-- The server only accepts requests from the app itself, and caps AI calls per hour
+- The server blocks other websites from using its AI endpoint, and caps AI calls per hour
   (`HOURLY_LIMIT`) to protect the bill.
-- Seller text is treated as untrusted, so a listing can't give the AI instructions.
+- Seller text is marked as untrusted, and the AI is told never to follow instructions inside it.
 
 ## Limitations and next steps
 - Prices are AI estimates, not live market data. Next: connect a real pricing source.
@@ -60,10 +60,12 @@ No key? The app still runs in **DEMO MODE** using offline estimates.
 - Built for a single demo server. Next: host it online and save results to a database.
 
 ## Team
-- Rod | Built the AI analysis app and server |
-- Silas | Built the VIN checker |
-- Dash | Repo cleanup, testing |
-- Mateo | Pitch, testing, and demo |
-- Grayson | Idea creation, testing, and demo |
+| Name | Role |
+|---|---|
+| Rod | Built the AI analysis app and server |
+| Silas | Built the VIN checker |
+| Dash | Repo cleanup, testing |
+| Mateo | Pitch, testing, and demo |
+| Grayson | Idea creation, testing, and demo |
 
 Built at BCHacks 7.0, November 2026.
