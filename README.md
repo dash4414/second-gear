@@ -16,8 +16,8 @@ who had to buy a used car on Facebook Marketplace last month.
 - **Repair budget:** likely costs in CAD at typical BC shop prices.
 - **Scam detection:** flags red flags like deposits before viewing, shipping, or pressure to act fast.
 - **Questions to ask the owner:** specific to the model and year.
-- **VIN checker (`vin-check.html`):** decodes a VIN with the free NHTSA database and warns you
-  if the seller's year or make doesn't match.
+- **VIN check:** built into the listing screen. Decodes the VIN with the free NHTSA database,
+  warns you if the listing's year or model doesn't match, and can fill in the details for you.
 - **Works offline:** if the AI is unavailable, it falls back to a built-in estimator and says so.
 
 ## Theme
@@ -44,7 +44,7 @@ used cars becomes easier, it will be less intimidating for the average person.
 3. Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`.
 4. Run `python3 server.py`, then open http://localhost:8000
    (on a phone on the same Wi-Fi: `python3 server.py --lan`).
-5. To try the VIN checker, open `vin-check.html` directly in your browser.
+5. Optional: `vin-check.html` is a standalone version of the VIN check. Open it directly in your browser.
 
 No key? The app still runs in **DEMO MODE** using offline estimates.
 
@@ -56,7 +56,8 @@ No key? The app still runs in **DEMO MODE** using offline estimates.
 
 ## Limitations and next steps
 - Prices are AI estimates, not live market data. Next: connect a real pricing source.
-- The VIN checker is a separate page. Next: build it into the main flow.
+- The VIN check only compares the year and model, and its results aren't sent to the AI yet.
+  Next: give Claude the decoded VIN details too, so its analysis can use them.
 - Built for a single demo server. Next: host it online and save results to a database.
 
 ## Team
