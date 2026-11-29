@@ -32,8 +32,8 @@ used cars becomes easier, it will be less intimidating for the average person.
    the right place on screen.
 
 ## Tech stack
-- **Front end:** HTML, CSS, JavaScript (no frameworks)
-- **Back end:** Python 3 (standard library only, nothing to install)
+- **Front end:** HTML, CSS, JavaScript
+- **Back end:** Python 3
 - **AI:** Anthropic Claude API (`claude-haiku-5-5`) with tool use for structured output
 - **Data:** NHTSA vPIC VIN decoder API
 - **AI tools used to build it:** Claude Code to explain and build code elements.
