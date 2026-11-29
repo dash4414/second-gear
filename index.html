@@ -3,144 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0d14">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Used-car deal checker for first-time buyers: paste a listing, add photos, get a 1-10 deal score, repair costs and questions for the seller.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <title>Second Gear</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%235b8cff'/><g stroke='white' stroke-width='5' stroke-linecap='round' fill='none'><path d='M22 16v30M32 16v30M42 16v30M22 31h20'/></g><circle cx='22' cy='48' r='6' fill='%23111'/></svg>">
 <meta property="og:title" content="Second Gear: used-car deal checker">
 <meta property="og:description" content="Paste a listing, add photos from your walk-around, and get a 1-10 deal score, repair costs and questions for the seller.">
 <meta name="twitter:card" content="summary">
 <style>
+/* Second Gear brand, taken from the team's slide deck:
+   black ground, gear blue, cream panels, black label blocks, square corners. */
 :root{
-  /* Palette dealt by tasteskill: blue-black-cornflower (near-black ground, sky-blue accent) */
-  --bg:#0a0d14;--card:#131824;--ink:#e9edf3;--muted:#8891a1;--line:#232a38;
-  --accent:#5ab9fc;--accent-ink:#0a0d14;--soft:rgba(90,185,252,.12);
-  --good:#4ade80;--ok:#5ab9fc;--warn:#fbbf24;--bad:#f87171;
-  --good-bg:rgba(74,222,128,.12);--warn-bg:rgba(251,191,36,.12);--bad-bg:rgba(248,113,113,.13);
-  --font-display:"Host Grotesk",system-ui,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --black:#000;--blue:#5b8cff;--blue-deep:#2f5fd0;--paper:#f1efe6;--fog:#e6e6e6;--white:#fff;
+  --bg:var(--black);--ink:var(--white);
+  --card:var(--paper);--card-ink:#0b0b0b;--card-muted:#55524a;--card-line:#d6d2c4;
+  --muted:#a3a3a3;--line:#262626;
+  --accent:var(--blue);--accent-ink:#000;
+  --good:#1d7a46;--ok:var(--blue-deep);--warn:#9a5b00;--bad:#c2272d;
+  --good-bg:#d8ecdf;--warn-bg:#f6e6c8;--bad-bg:#f6d6d4;--ok-bg:#dde6fb;
+  --font:"Space Grotesk",system-ui,sans-serif;
+  --font-heavy:"Montserrat","Space Grotesk",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-display);padding-bottom:90px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding-bottom:96px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto;padding:0 16px}
-header{padding:20px 0 8px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;flex:none;color:var(--accent)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:50;background:var(--blue);color:#000;padding:10px 14px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px}
+.i{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+
+/* ---- header ---- */
+header{padding:18px 0 10px;background:var(--bg)}
+.topbar{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;flex:none}
 .logo svg{display:block;width:100%;height:100%}
-.wordmark{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0}
-.demo.live{background:var(--good-bg);color:var(--good)}
-.demo{margin-left:auto;font-size:11px;padding:3px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);font-weight:600;white-space:nowrap}
-h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin:26px 0 10px}
-h3{font-size:15px;margin:0 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
-.muted{color:var(--muted);font-size:14px}
-label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:14px 0 6px}
-input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
-textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 16px;font-weight:500;transition:transform .15s var(--ease),background-color .15s,filter .15s}
-.btn{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
-.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.btn:hover .i{transform:translateX(3px)}
-.btn .i{transition:transform .2s var(--ease)}
-.btn2{background:transparent;color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
-.btn2:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-.btn:active,.btn2:active{transform:scale(.98)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:var(--soft);color:var(--accent);padding:10px 14px;border-radius:99px;font-size:14px;font-weight:500;min-height:44px}
-.chip:hover{transform:translateY(-1px);background:rgba(90,185,252,.2)}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(19,24,36,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;background:none;color:var(--muted);font-size:12px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:10px;min-height:48px}
-nav button:hover{color:var(--ink)}
+.wordmark{margin:0;font-family:var(--font-heavy);font-weight:800;font-size:19px;line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.wordmark b{display:block;color:var(--blue);font-weight:800}
+.tagline{display:none;margin:6px 0 0;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#b9bcc4}
+.demo{margin-left:auto;font-size:11px;padding:5px 8px;background:var(--warn-bg);color:#5c3700;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.demo.live{background:var(--good-bg);color:#0f4a2a}
+
+/* ---- tabs: phone = bottom bar, laptop = row of label blocks ---- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#000;border-top:1px solid #2a2a2a;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:#bdbdbd;font:500 12px var(--font);letter-spacing:.04em;text-transform:uppercase;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:50px;border:0;cursor:pointer}
 nav button .i{width:20px;height:20px}
-nav button.on{color:var(--accent);background:var(--soft)}
-.big{font-family:var(--font-mono);font-size:34px;font-weight:500;line-height:1;letter-spacing:-.02em}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.p-good{background:var(--good-bg);color:var(--good)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-bad{background:var(--bad-bg);color:var(--bad)}.p-ok{background:var(--soft);color:var(--ok)}
-ul.clean{list-style:none;margin:0;padding:0}
-ul.clean li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
-ul.clean li:first-child{border-top:0}
-.ic{flex:none;width:22px;text-align:center}
-.cost{margin-left:auto;font-weight:700;white-space:nowrap;padding-left:8px;font-size:14px}
-.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
-.slot{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.slot:first-of-type{border-top:0}
-.slot .t{flex:1;min-width:0}
-.slot .done{color:var(--good);font-weight:700}
-.thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.thumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--soft)}
-.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
-.thumb b{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;width:18px;height:18px;font-size:12px;display:grid;place-items:center;cursor:pointer}
-.upl{position:relative;overflow:hidden;display:inline-block}
-.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
-.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.deal{display:flex;gap:12px;align-items:center}
-.deal .sc{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px}
-.deal .tx{flex:1;min-width:0}
-.deal small{color:var(--muted)}
-.empty{text-align:center;padding:36px 12px;color:var(--muted)}
-.empty .e{font-size:44px}
-.empty .e .i{width:44px;height:44px;color:var(--muted)}
-#overlay{position:fixed;inset:0;background:rgba(10,20,22,.82);display:none;place-items:center;z-index:20;padding:20px}
-#overlay.on{display:grid}
-#overlay .box{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:340px}
-.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite;margin:0 auto 14px}
-@keyframes s{to{transform:rotate(360deg)}}
-.step{font-size:14px;color:var(--muted);padding:3px 0}.step.now{color:var(--ink);font-weight:600}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90%}
-.range{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-input[type=range]{padding:0;accent-color:var(--accent)}
+nav button:hover{color:#fff}
+nav button.on{background:var(--blue);color:#000}
+
+/* ---- type ---- */
+h2{font-size:15px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.view>h2{display:inline-block;background:var(--blue);color:#000;font-weight:500;font-size:20px;letter-spacing:.02em;text-transform:uppercase;padding:6px 12px;margin:30px 0 12px}
+.card h3,.card-title{display:inline-block;background:#000;color:#fff;font-weight:500;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
 
-/* ---- new look (tasteskill demo) ---- */
-.i{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
-.card-title{font-size:15px;font-weight:600;letter-spacing:0;margin:0 0 6px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.skip-link{position:absolute;left:16px;top:-60px;z-index:50;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:10px;font-weight:500;text-decoration:none}
-.skip-link:focus{top:12px}
-.topbar{display:flex;align-items:center;gap:12px}
-.intro h1{font-size:clamp(30px,6vw,52px);line-height:1.05;font-weight:500;letter-spacing:-.04em;margin:18px 0 14px;max-width:14ch}
-.intro .sub{font-size:17px;color:#b1b8c4;margin:0 0 22px;max-width:44ch}
-.facts{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px}
-.facts li{display:flex;gap:10px;align-items:center;font-size:15px}
-.facts .i{color:var(--accent)}
-.examples{margin-top:22px}
-.examples .muted{display:block;margin-bottom:2px}
-.vin-warn{display:flex;gap:10px;align-items:flex-start;background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:500}
+/* ---- panels (cream, like the slide's step boxes) ---- */
+.card{background:var(--card);color:var(--card-ink);padding:20px;margin:12px 0;border:0}
+.card .muted,.card .note,.card label{color:var(--card-muted)}
+.card :focus-visible,.card input:focus,.card textarea:focus,.card select:focus,.slot :focus-visible{outline-color:var(--blue-deep)}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:#0b0b0b;background:#fff;border:1.5px solid #0b0b0b;border-radius:0;padding:12px}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--blue);outline-offset:0}
+input::placeholder,textarea::placeholder{color:#77736a}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+
+/* ---- buttons ---- */
+button{font:inherit;cursor:pointer;border:0;border-radius:0;padding:13px 16px;font-weight:500;transition:transform .15s var(--ease),background-color .15s,color .15s}
+.btn{background:var(--blue);color:#000;width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.btn:hover{background:#7aa2ff}
+.btn2{background:transparent;color:#0b0b0b;border:1.5px solid #0b0b0b;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-weight:500}
+.btn2:hover{background:#0b0b0b;color:#fff}
+.btn:active,.btn2:active{transform:translateY(1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:transparent;color:#fff;border:1.5px solid #8a8a8a;padding:10px 14px;font-size:14px;font-weight:500;min-height:44px}
+.chip:hover{background:var(--blue);border-color:var(--blue);color:#000}
+
+/* ---- small parts ---- */
+.big{font-family:var(--font-heavy);font-size:30px;font-weight:800;line-height:1;letter-spacing:-.01em}
+.pill{display:inline-block;padding:4px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.p-good{background:var(--good-bg);color:var(--good)}.p-warn{background:var(--warn-bg);color:var(--warn)}.p-bad{background:var(--bad-bg);color:var(--bad)}.p-ok{background:var(--ok-bg);color:var(--ok)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{padding:10px 0;border-top:1px solid var(--card-line);display:flex;gap:10px;align-items:flex-start}
+ul.clean li:first-child{border-top:0}
+.ic{flex:none;width:22px;text-align:center;font-weight:700}
+.sq{flex:none;width:10px;height:10px;margin-top:7px;background:#0b0b0b}
+.sq.ok{background:var(--good)}.sq.warn{background:#d98e04}.sq.bad{background:var(--bad)}.sq.blue{background:var(--blue)}
+.cost{margin-left:auto;font-weight:700;white-space:nowrap;padding-left:8px;font-size:14px}
+.bar{height:8px;background:var(--card-line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.thumbs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.thumb{position:relative;width:56px;height:56px;overflow:hidden;background:var(--fog)}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.thumb b{position:absolute;top:2px;right:2px;background:#000;color:#fff;width:18px;height:18px;font-size:12px;display:grid;place-items:center;cursor:pointer}
+.upl{position:relative;overflow:hidden;display:inline-block;flex:none}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.prog{height:10px;background:var(--card-line);overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.deal{display:flex;gap:14px;align-items:center}
+.deal .sc{flex:none;width:52px;height:52px;display:grid;place-items:center;font-family:var(--font-heavy);font-weight:800;font-size:22px}
+.deal .tx{flex:1;min-width:0}
+.deal small{color:var(--card-muted)}
+.range{display:flex;justify-content:space-between;font-size:13px;color:var(--card-muted)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue-deep)}
+.empty{text-align:center;padding:40px 12px;color:var(--muted)}
+.empty .e .i{width:44px;height:44px;color:var(--blue)}
+.empty h2{font-size:22px;color:#fff;margin:10px 0}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;place-items:center;z-index:20;padding:20px}
+#overlay.on{display:grid}
+#overlay .box{background:var(--paper);color:#0b0b0b;padding:26px;width:100%;max-width:360px}
+.spin{width:34px;height:34px;border:4px solid var(--card-line);border-top-color:var(--blue-deep);border-radius:50%;animation:s .8s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+.step{font-size:14px;color:var(--card-muted);padding:3px 0}.step.now{color:#0b0b0b;font-weight:700}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;font-size:14px;font-weight:500;z-index:30;display:none;max-width:90%}
+
+/* ---- listing: first screen ---- */
+.intro{padding:14px 0 6px}
+.intro h1{font-weight:400;font-size:clamp(32px,6.4vw,58px);line-height:1.12;letter-spacing:-.01em;text-transform:uppercase;margin:12px 0 18px}
+.hl{background:var(--blue);color:#000;padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.intro .sub{font-size:17px;color:#d4d4d4;margin:0 0 22px;max-width:44ch}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.facts li{display:flex;gap:12px;align-items:center;font-size:15px}
+.facts .sq{margin-top:0}
+.examples{margin-top:24px}
+.examples .muted{display:block;margin-bottom:2px;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.vin-warn{display:flex;gap:10px;align-items:flex-start;background:var(--bad-bg);color:var(--bad);padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:700}
+
+/* ---- inspect: numbered steps joined by a line ---- */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:3px;background:var(--blue)}
+.slot{position:relative;display:flex;gap:14px;align-items:center;background:var(--paper);color:#0b0b0b;padding:14px 14px 14px 0;margin:0 0 10px 0}
+.slot .num{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#000;color:#fff;font-family:var(--font-heavy);font-weight:800;font-size:17px;margin-left:0;position:relative;z-index:1}
+.slot.done-slot .num{background:var(--blue);color:#000}
+.slot .t{flex:1;min-width:0}
+.slot .muted{color:var(--card-muted)}
+.slot .done{color:var(--good);font-weight:700}
+
+/* ---- verdict ---- */
 .verdict-hero{padding:24px}
-.verdict-hero .score{display:flex;align-items:baseline;gap:6px;font-family:var(--font-mono)}
-.verdict-hero .score b{font-size:88px;font-weight:500;line-height:.9;letter-spacing:-.05em}
-.verdict-hero .score span{font-size:20px;color:var(--muted)}
-.verdict-hero .car{font-size:clamp(24px,4vw,34px);font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:14px 0 6px}
-.verdict-hero .meta{color:var(--muted);font-size:15px}
-.verdict-hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.alert{display:flex;gap:12px;align-items:flex-start;background:var(--bad-bg);border:1px solid rgba(248,113,113,.35);color:var(--bad);border-radius:12px;padding:14px 16px;margin-top:18px;font-weight:500}
-.alert .i{width:22px;height:22px;margin-top:1px}
+.verdict-hero .score{display:flex;align-items:baseline;gap:6px;font-family:var(--font-heavy)}
+.verdict-hero .score b{font-size:96px;font-weight:800;line-height:.85;letter-spacing:-.04em}
+.verdict-hero .score span{font-size:22px;font-weight:700;color:var(--card-muted)}
+.verdict-hero .car{font-size:clamp(24px,4vw,34px);font-weight:500;letter-spacing:-.01em;line-height:1.1;margin:14px 0 8px}
+.verdict-hero .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--card-muted);font-size:15px}
+.verdict-hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.alert{display:flex;gap:12px;align-items:flex-start;background:#000;color:#fff;padding:14px 16px;margin-top:18px;font-weight:500}
+.alert .i{width:22px;height:22px;margin-top:1px;color:#ff6b6b}
 .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.offer .big{color:var(--accent);font-size:30px}
+.offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--card-line)}
+.offer .big{color:var(--blue-deep);font-size:34px}
+
 @media (min-width:900px){
-  body{padding-bottom:40px}
+  body{padding-bottom:48px}
   .wrap{max-width:1264px;padding:0 32px}
-  header{padding:22px 0 10px;position:sticky;top:0;z-index:6;background:rgba(10,13,20,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-  nav{position:static;background:none;border:0;padding:0;margin-left:auto;gap:4px;backdrop-filter:none;-webkit-backdrop-filter:none}
-  nav button{flex:none;flex-direction:row;font-size:14px;padding:9px 14px;gap:8px;min-height:40px}
+  header{padding:22px 0 16px;position:sticky;top:0;z-index:6}
+  .wordmark{font-size:22px}
+  .logo{width:48px;height:48px}
+  .tagline{display:block}
+  nav{position:static;background:none;border:0;padding:0;margin-left:auto;gap:6px}
+  nav button{flex:none;flex-direction:row;font-size:13px;padding:10px 14px;gap:8px;min-height:42px;border:1.5px solid #8a8a8a}
+  nav button.on{border-color:var(--blue)}
   nav button .i{width:17px;height:17px}
-  .demo{margin-left:12px}
-  .view{max-width:680px;margin:0 auto}
-  .view-listing{max-width:none;display:grid;grid-template-columns:1fr 520px;gap:64px;align-items:start;padding-top:28px}
-  .view-listing .intro{position:sticky;top:110px}
-  .view-verdict{max-width:960px;padding-top:24px}
+  .demo{margin-left:10px}
+  .view{max-width:720px;margin:0 auto}
+  .view-listing{max-width:none;display:grid;grid-template-columns:1fr 520px;gap:64px;align-items:start;padding-top:24px}
+  .view-listing .intro{position:sticky;top:120px}
+  .view-verdict{max-width:980px;padding-top:12px}
   .verdict-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .verdict-top .verdict-hero{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
-  .verdict-top .verdict-hero .car{margin-top:0}
+  .verdict-top .verdict-hero{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
   .verdict-top .card{margin:0}
   #toast{bottom:32px}
 }
@@ -153,8 +191,8 @@ input[type=range]{padding:0;accent-color:var(--accent)}
   <header>
     <div class="topbar">
       <div class="brand">
-        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="2.4"/><path d="M16 3.5a12.5 12.5 0 1 1-12.5 12.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3.5 9.5h5M9.5 3.5v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-        <p class="wordmark">Second Gear</p>
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><g stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v24M22 5v26M32 5v26M12 18h20"/></g><circle cx="12" cy="33" r="5.5" fill="#5b8cff"/><circle cx="12" cy="33" r="2.4" fill="#86a9ff"/></svg></span>
+        <div><p class="wordmark">Second <b>Gear</b></p><p class="tagline">Used car co-pilot</p></div>
       </div>
       <nav id="nav" aria-label="Sections"></nav>
       <div class="demo" id="mode">…</div>
@@ -226,14 +264,14 @@ var PARTS = [
 
 /* Inspection checklist: what the user should capture in person */
 var SLOTS = [
-  {id:"walk",  icon:"🚗", title:"Walk-around (all 4 sides)", tip:"Stand back so panel gaps and paint are visible", types:"image/*"},
-  {id:"tires", icon:"🛞", title:"Tires & wheels", tip:"Close-up of tread on the front tires", types:"image/*"},
-  {id:"odo",   icon:"⏱", title:"Odometer & dash lights", tip:"Ignition on, all dash lights visible", types:"image/*"},
-  {id:"engine",icon:"🔧", title:"Engine bay", tip:"Open the hood; look for leaks and fluid colour", types:"image/*"},
-  {id:"start", icon:"🎬", title:"Cold start (video)", tip:"Film the first 10 seconds with the sound on", types:"video/*,image/*"},
-  {id:"inside",icon:"💺", title:"Interior & seats", tip:"Seats, pedals, headliner and carpets", types:"image/*"},
-  {id:"vin",   icon:"🔎", title:"VIN plate", tip:"Windshield corner or door jamb sticker", types:"image/*"},
-  {id:"under", icon:"🧰", title:"Underbody & rust", tip:"Kneel and shoot under the doors and frame", types:"image/*"}
+  {id:"walk",  title:"Walk-around (all 4 sides)", tip:"Stand back so panel gaps and paint are visible", types:"image/*"},
+  {id:"tires", title:"Tires & wheels", tip:"Close-up of tread on the front tires", types:"image/*"},
+  {id:"odo",   title:"Odometer & dash lights", tip:"Ignition on, all dash lights visible", types:"image/*"},
+  {id:"engine",title:"Engine bay", tip:"Open the hood; look for leaks and fluid colour", types:"image/*"},
+  {id:"start", title:"Cold start (video)", tip:"Film the first 10 seconds with the sound on", types:"video/*,image/*"},
+  {id:"inside",title:"Interior & seats", tip:"Seats, pedals, headliner and carpets", types:"image/*"},
+  {id:"vin",   title:"VIN plate", tip:"Windshield corner or door jamb sticker", types:"image/*"},
+  {id:"under", title:"Underbody & rust", tip:"Kneel and shoot under the doors and frame", types:"image/*"}
 ];
 
 /* Simulated photo/video findings. level: ok | warn | bad */
@@ -436,7 +474,7 @@ function tonePill(t){return t==="good"?"p-good":t==="ok"?"p-ok":t==="warn"?"p-wa
 function toneColor(t){return t==="good"?"var(--good)":t==="ok"?"var(--ok)":t==="warn"?"var(--warn)":"var(--bad)";}
 
 /* Interface icons: Lucide (ISC licence), taken from the tasteskill kit */
-var ICONS={"clipboard-list":'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m4 7h4m-4 5h4m-8-5h.01M8 16h.01"/>',"camera":'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',"gauge":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/>',"map-pin":'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',"search":'<path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',"scan-text":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2m4-9h8m-8 4h10M7 16h6"/>',"triangle-alert":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/>',"arrow-right":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/>',"circle-check":'<circle cx="12" cy="12" r="10"/><path d="m9 12l2 2l4-4"/>'};
+var ICONS={"bookmark":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',"clipboard-list":'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m4 7h4m-4 5h4m-8-5h.01M8 16h.01"/>',"camera":'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',"gauge":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/>',"map-pin":'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',"search":'<path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',"scan-text":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2m4-9h8m-8 4h10M7 16h6"/>',"triangle-alert":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/>',"arrow-right":'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/>',"circle-check":'<circle cx="12" cy="12" r="10"/><path d="m9 12l2 2l4-4"/>'};
 function icon(n){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||"")+'</svg>';}
 var TABS=[["listing","clipboard-list","Listing"],["inspect","camera","Inspect"],["verdict","gauge","Verdict"],["nearby","map-pin","Nearby"]];
 function renderNav(){
@@ -505,12 +543,12 @@ function viewListing(){
   var models=MODELS.map(function(m){return '<option value="'+esc(m.key)+'">';}).join("");
   return ''+
   '<section class="intro">'+
-    '<h1>Used-car deal checker for first-time buyers</h1>'+
+    '<h1><span class="hl">Used-car deal checker</span><br><span class="hl">for first-time buyers</span></h1>'+
     '<p class="sub">Paste a listing from Kijiji, Facebook Marketplace or Autotrader, add photos from your walk-around, and see if the price is fair before you pay.</p>'+
     '<ul class="facts">'+
-      '<li>'+icon("gauge")+'Deal score from 1 to 10</li>'+
-      '<li>'+icon("circle-check")+'Repair costs in CAD at BC shop prices</li>'+
-      '<li>'+icon("search")+'VIN checked against NHTSA records</li>'+
+      '<li><span class="sq blue"></span>Deal score from 1 to 10</li>'+
+      '<li><span class="sq blue"></span>Repair costs in CAD at BC shop prices</li>'+
+      '<li><span class="sq blue"></span>VIN checked against NHTSA records</li>'+
     '</ul>'+
     '<div class="examples"><span class="muted">Load an example listing:</span><div class="chips">'+
       [1,2,7].map(function(id){var s=SAMPLES.filter(function(x){return x.id===id;})[0];return '<button class="chip" data-act="sample" data-id="'+id+'">'+s.year+' '+esc(s.model)+'</button>';}).join("")+
@@ -518,6 +556,7 @@ function viewListing(){
   '</section>'+
   '<div class="stack">'+
   '<div class="card">'+
+    '<h2 class="card-title">Listing</h2>'+
     '<label for="desc" style="margin-top:0">Listing text</label>'+
     '<textarea id="desc" data-field="desc" placeholder="Paste the title, price and description here">'+esc(L.desc)+'</textarea>'+
     '<button class="btn2" style="width:100%;margin-top:10px" data-act="read">'+icon("scan-text")+'Read the listing</button>'+
@@ -534,7 +573,7 @@ function viewListing(){
     '<div><label for="km">Kilometres</label><input id="km" data-field="km" inputmode="numeric" placeholder="98000" value="'+esc(L.km)+'"></div></div>'+
     '<label for="price">Asking price (CAD)</label>'+
     '<input id="price" data-field="price" inputmode="numeric" placeholder="13900" value="'+esc(L.price)+'">'+
-    '<button class="btn" data-act="analyze">Analyze this car'+icon("arrow-right")+'</button>'+
+    '<button class="btn" data-act="analyze">Analyze this car</button>'+
     '<p class="note">Add photos and video on the Inspect tab first for a more accurate score.</p>'+
   '</div>'+
   '</div>';
@@ -550,19 +589,19 @@ function viewInspect(){
       var el=f.type.indexOf("video")===0?'<video src="'+f.url+'" muted playsinline></video>':'<img src="'+f.url+'" alt="">';
       return '<div class="thumb">'+el+'<b data-act="rm" data-slot="'+s.id+'" data-i="'+i+'" title="Remove">×</b></div>';
     }).join("");
-    return '<div class="slot"><div style="font-size:26px">'+s.icon+'</div><div class="t">'+
-      '<div><b>'+s.title+'</b> '+(files.length?'<span class="done">✓</span>':'')+'</div>'+
+    return '<li class="slot'+(files.length?' done-slot':'')+'"><div class="num">'+(SLOTS.indexOf(s)+1)+'</div><div class="t">'+
+      '<div><b>'+s.title+'</b> '+(files.length?'<span class="done">'+icon("circle-check")+'</span>':'')+'</div>'+
       '<div class="muted">'+s.tip+'</div>'+
       (thumbs?'<div class="thumbs">'+thumbs+'</div>':'')+
       '</div><div class="upl"><button class="btn2">'+(files.length?'Add':'Capture')+'</button>'+
-      '<input type="file" accept="'+s.types+'" multiple data-act="file" data-slot="'+s.id+'" aria-label="Add photo or video: '+s.title+'"></div></div>';
+      '<input type="file" accept="'+s.types+'" multiple data-act="file" data-slot="'+s.id+'" aria-label="Add photo or video: '+s.title+'"></div></li>';
   }).join("");
   return ''+
   '<h2>In-person inspection</h2>'+
   '<p class="muted">Take these shots when you see the car. Our AI scans them for problems and adds repair costs to your verdict.</p>'+
   '<div class="card"><b>'+n+' of '+SLOTS.length+' captured</b><div class="prog"><i style="width:'+pct+'%"></i></div>'+
   '<span class="muted">'+(n>=6?"Great coverage, so confidence will be high.":n>=3?"Good start. A few more shots will sharpen the estimate.":"Capture at least 3 shots for a more reliable score.")+'</span></div>'+
-  '<div class="card" style="padding:4px 16px">'+slots+'</div>'+
+  '<ol class="steps">'+slots+'</ol>'+
   '<button class="btn" data-act="analyze">'+(state.result?"Re-run analysis with my media":"Analyze this car")+'</button>'+
   '<p class="note">'+(AI.ready?"Photos are shrunk and sent to the AI only when you tap Analyze. This app doesn't store them.":"Your media stays on this device in demo mode.")+'</p>';
 }
@@ -572,7 +611,6 @@ function viewVerdict(){
   var r=state.result;
   if(!r)return '<div class="empty"><div class="e">'+icon("gauge")+'</div><h2>No verdict yet</h2><p>Analyze a car and your deal score, repair estimate and negotiation tips will show up here.</p><button class="btn" data-act="tab" data-id="listing">Enter a listing</button></div>';
   var saved=state.saved.some(function(s){return s.title===r.title && s.price===r.price;});
-  var icons={bad:"🔴",warn:"🟠",ok:"🟢"};
   var repairs=r.repairs.length?r.repairs.map(function(x){
     var tag=x.w>=1?'<span class="pill p-bad">Needed</span>':'<span class="pill p-warn">Likely</span>';
     return '<li><div style="flex:1"><b>'+esc(x.name)+'</b><br>'+tag+' <span class="muted">'+x.src+'</span></div><div class="cost">'+money(x.lo)+'–'+money(x.hi)+'</div></li>';
@@ -584,7 +622,7 @@ function viewVerdict(){
   }).join("");
   var find=r.findings.length?r.findings.map(function(f){
     var el=f.file.type.indexOf("video")===0?'<video src="'+f.file.url+'" muted playsinline></video>':'<img src="'+f.file.url+'" alt="">';
-    return '<li><div class="thumb" style="flex:none">'+el+'</div><div style="flex:1"><b>'+f.slot.title+'</b><br><span class="muted">'+esc(f.text)+'</span></div><span class="ic">'+(f.level==="ok"?"🟢":f.level==="warn"?"🟠":"🔴")+'</span></li>';
+    return '<li><div class="thumb" style="flex:none">'+el+'</div><div style="flex:1"><b>'+f.slot.title+'</b><br><span class="muted">'+esc(f.text)+'</span></div><span class="sq '+(f.level==="ok"?"ok":f.level==="warn"?"warn":"bad")+'"></span></li>';
   }).join(""):'<li><span class="muted">No photos or video were analyzed.</span></li>';
   var miss=r.missing.length?'<p class="note">Not captured yet: '+r.missing.map(function(s){return s.title;}).join(", ")+'. <a href="#" data-act="tab" data-id="inspect" style="color:var(--accent)">Add them</a></p>':'';
   var scamLine=r.scam?(r.why.filter(function(w){return /scam/i.test(w);})[0]||"This listing shows classic scam signs. Never pay a deposit before you see the car."):"";
@@ -595,19 +633,18 @@ function viewVerdict(){
   '<div class="card verdict-hero">'+
     '<div class="score" style="color:'+toneColor(r.tone)+'" aria-label="Deal score '+r.score+' out of 10"><b>'+r.score+'</b><span>/10</span></div>'+
     '<div>'+
-      '<span class="pill '+tonePill(r.tone)+'">'+esc(r.verdict)+'</span>'+
+      '<div class="tags"><span class="pill '+tonePill(r.tone)+'">'+esc(r.verdict)+'</span><span class="pill '+(r.source==="ai"?"p-good":"p-warn")+'">'+(r.source==="ai"?"AI analysis by Claude":"Offline estimate")+'</span></div>'+
       '<h2 class="car">'+esc(r.title)+'</h2>'+
-      '<div class="meta">'+r.listing.km.toLocaleString("en-CA")+' km · asking '+money(r.price)+' · confidence '+r.confidence.toLowerCase()+'</div>'+
-      '<div class="tags"><span class="pill '+(r.source==="ai"?"p-good":"p-warn")+'">'+(r.source==="ai"?"AI analysis by Claude":"Offline estimate")+'</span></div>'+
+      '<div class="meta"><span>'+r.listing.km.toLocaleString("en-CA")+' km</span><span>Asking '+money(r.price)+'</span><span>Confidence '+r.confidence.toLowerCase()+'</span></div>'+
       (r.scam?'<div class="alert">'+icon("triangle-alert")+'<span>'+esc(scamLine)+'</span></div>':'')+
     '</div>'+
   '</div>'+
 
-  '<div class="card"><h3>Why this score</h3><ul class="clean">'+r.why.map(function(w){return '<li><span class="ic">•</span><span>'+esc(w)+'</span></li>';}).join("")+'</ul></div>'+
+  '<div class="card"><h3>Why this score</h3><ul class="clean">'+r.why.map(function(w){return '<li><span class="sq"></span><span>'+esc(w)+'</span></li>';}).join("")+'</ul></div>'+
 
   '<div class="card"><h3>Price check</h3>'+
-    '<div class="price-grid"><div><div class="muted">Est. market value</div><div class="big" style="font-size:26px;margin-top:4px">'+money(r.fair)+'</div></div>'+
-    '<div><div class="muted">Repairs (expected)</div><div class="big" style="font-size:26px;margin-top:4px">'+money(r.expected)+'</div></div></div>'+
+    '<div class="price-grid"><div><div class="muted">Est. market value</div><div class="big" style="margin-top:6px">'+money(r.fair)+'</div></div>'+
+    '<div><div class="muted">Repairs (expected)</div><div class="big" style="margin-top:6px">'+money(r.expected)+'</div></div></div>'+
     '<div class="offer"><div class="muted">Suggested opening offer</div><div class="big" style="margin-top:4px">'+money(r.offer)+'</div>'+
     '<p class="note">Opening here leaves room to settle near your real value after repairs.</p></div>'+
     (r.source==="ai"?'<p class="note">Market value is an AI estimate, not live market data. Compare it with similar listings near you before you negotiate.</p>':'')+'</div>'+
@@ -620,12 +657,12 @@ function viewVerdict(){
 
   '<h2>Parts worth the most</h2><div class="card"><p class="muted" style="margin-top:0">Approximate value each part holds in this car. Inspect the big ones first, and they are also what keeps its value in a second life if the car is ever parted out.</p><ul class="clean">'+parts+'</ul></div>'+
 
-  '<h2>What to look out for</h2><div class="card"><ul class="clean">'+r.look.map(function(x){return '<li><span class="ic">👀</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul></div>'+
+  '<h2>What to look out for</h2><div class="card"><ul class="clean">'+r.look.map(function(x){return '<li><span class="sq blue"></span><span>'+esc(x)+'</span></li>';}).join("")+'</ul></div>'+
 
   '<h2>Ask the owner</h2><div class="card"><ul class="clean">'+r.asks.map(function(x,i){return '<li><span class="ic">'+(i+1)+'.</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul>'+
     '<button class="btn2" style="width:100%;margin-top:12px" data-act="copyq">Copy these questions</button></div>'+
 
-  '<button class="btn" data-act="save">'+(saved?"✓ Saved to shortlist":"⭐ Save to shortlist")+'</button>';
+  '<button class="btn" data-act="save">'+icon("bookmark")+(saved?"Saved to shortlist":"Save to shortlist")+'</button>';
 }
 
 /* ----- Nearby tab ----- */
@@ -637,9 +674,9 @@ function scoredSamples(){
 }
 function dealCard(x,act){
   var r=x.r,s=x.s, diff=r.fair-r.price;
-  var line=r.scam?"Scam warning signs in the listing":(diff>=0?money(diff)+" under market":money(-diff)+" over market")+" · repairs ≈ "+money(r.expected);
+  var line=r.scam?"Scam warning signs in the listing":(diff>=0?money(diff)+" under market":money(-diff)+" over market")+", repairs about "+money(r.expected);
   return '<div class="card"><div class="deal"><div class="sc '+tonePill(r.tone)+'">'+r.score+'</div><div class="tx"><b>'+s.year+' '+esc(s.model)+' '+esc(s.trim||"")+'</b><br>'+
-    '<small>'+money(s.price)+' · '+s.km.toLocaleString("en-CA")+' km · '+s.dist+' km away</small><br><small>'+esc(line)+'</small></div>'+
+    '<small>'+money(s.price)+', '+s.km.toLocaleString("en-CA")+' km, '+s.dist+' km away</small><br><small>'+esc(line)+'</small></div>'+
     '<button class="btn2" data-act="'+act+'" data-id="'+s.id+'">View</button></div></div>';
 }
 function viewNearby(){
@@ -660,7 +697,7 @@ function viewNearby(){
     '<label for="sort">Sort by</label>'+
     '<select id="sort" data-field="sort"><option value="score"'+(N.sort==="score"?" selected":"")+'>Best deal first</option><option value="dist"'+(N.sort==="dist"?" selected":"")+'>Closest first</option><option value="price"'+(N.sort==="price"?" selected":"")+'>Lowest price</option></select>'+
   '</div>'+
-  '<div id="results">'+(list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">🔍</div>No listings match. Try a wider distance or higher price.</div>')+'</div>'+
+  '<div id="results">'+(list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">'+icon("search")+'</div>No listings match. Try a wider distance or higher price.</div>')+'</div>'+
   shortlist;
 }
 
@@ -870,7 +907,7 @@ document.addEventListener("input",function(e){
     var N=state.nearby;
     var list=scoredSamples().filter(function(x){return x.s.dist<=N.radius&&x.s.price<=N.maxPrice;});
     list.sort(function(a,b){return N.sort==="score"?b.r.score-a.r.score:N.sort==="dist"?a.s.dist-b.s.dist:a.s.price-b.s.price;});
-    $("#results").innerHTML=list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">🔍</div>No listings match. Try a wider distance or higher price.</div>';
+    $("#results").innerHTML=list.length?list.map(function(x){return dealCard(x,"openSample");}).join(""):'<div class="empty"><div class="e">'+icon("search")+'</div>No listings match. Try a wider distance or higher price.</div>';
   }
   else if(f in state.listing||f==="vin"){state.listing[f]=el.value;}
 });
